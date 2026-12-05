@@ -16,7 +16,7 @@ Here you can find a detailed overview of the SPIDER formulation.
 
 ### Analytical form
 
-Following [^cite-BSW18], the weak form of the toy model. Energy conservation is:
+Following Bower et al. (2018)[^cite-bower2018], the weak form of the toy model. Energy conservation is:
 
 $$- \nabla \cdot \vec{F} = 0$$
 
@@ -87,7 +87,7 @@ By construction, when $\delta S=0$:
 
 $$F(r,t) = F(S_{eqm}(r)) = F_{top}$$
 
-The evolution equation for the toy model [^cite-BSW18]:
+The evolution equation for the toy model Bower et al. (2018):
 
 $$\frac{\partial S}{\partial t} = - \frac{\partial F}{\partial r}$$
 
@@ -121,4 +121,4 @@ $$\frac{\partial (\delta S)}{\partial t} = -\frac{\partial (\delta F)}{\partial 
 - No restrictive conditions on melting curves
 - Emphasis on perturbations may improve numerical stability
 
-[^cite-BSW18]: Dan J. Bower; Patrick Sanan; Aaron S. Wolf, *Numerical solution of a non-linear conservation law applicable to the interior dynamics of partially molten planets*, Phys. Earth Planet. Inter., 2018.
+[^cite-bower2018]: D. J. Bower, P. Sanan, A. S. Wolf, *[Numerical solution of a non-linear conservation law applicable to the interior dynamics of partially molten planets](https://doi.org/10.1016/j.pepi.2017.11.004)*, Physics of the Earth and Planetary Interiors, 274, 49-62, 2018. [SciX](https://scixplorer.org/abs/2018PEPI..274...49B/abstract).

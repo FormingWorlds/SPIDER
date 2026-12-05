@@ -36,7 +36,7 @@ The sections below detail two validation cases, their tolerances, and their test
 
 **Why this check exists.** Piecewise empirical formulas can suffer from transcription typos in branch coefficients, incorrect branch selection, or missing signs. An incorrect viscosity prefactor alters convective vigour by orders of magnitude.
 
-**What it tests.** The test evaluates the piecewise Mg/Si log10 viscosity prefactor of Spaargaren et al. (2020). It re-encodes the coefficients independently of `eos.c`, and pins two branch-pair shifts as hand-derived literals (0.2074 and -1.35803). The comment in `eos.c` says the expressions were worked out in an MSc thesis (2018) and are explained in Spaargaren et al. (2020). The test exercises two configurations that shift in opposite directions across more than 1.5 decades, covering all four piecewise branches. Sibling test `test_activation_terms_shape_the_viscosity_profile` checks the pressure and temperature dependence: no shift at P = 0, a positive shift at depth, its damping by the pressure scale, and the sign of the temperature term.
+**What it tests.** The test evaluates the piecewise Mg/Si log10 viscosity prefactor of Spaargaren et al. (2020)[^cite-spaargaren2020]. It re-encodes the coefficients independently of `eos.c`, and pins two branch-pair shifts as hand-derived literals (0.2074 and -1.35803). The comment in `eos.c` says the expressions were worked out in an MSc thesis (2018) and are explained in Spaargaren et al. (2020). The test exercises two configurations that shift in opposite directions across more than 1.5 decades, covering all four piecewise branches. Sibling test `test_activation_terms_shape_the_viscosity_profile` checks the pressure and temperature dependence: no shift at P = 0, a positive shift at depth, its damping by the pressure scale, and the sign of the temperature term.
 
 **How we know the right answer.** The prefactor is a piecewise closed form in Mg/Si. The shifts match option arithmetic to abs 1e-9, and the hand-derived literal transcription pins match to abs 1e-4.
 
@@ -60,3 +60,5 @@ The sections below detail two validation cases, their tolerances, and their test
 
 - `eos.c`: `EOSSetUpFromOptions`, `EOSGetPhaseBoundary`, `EOSEvalSetViscosity`.
 - `tests/test_eos.py`: `test_phase_boundary_matches_independent_table_read`, `test_compositional_viscosity_matches_spaargaren`.
+
+[^cite-spaargaren2020]: R. J. Spaargaren, M. D. Ballmer, D. J. Bower, C. Dorn, P. J. Tackley, *[The influence of bulk composition on the long-term interior-atmosphere evolution of terrestrial exoplanets](https://doi.org/10.1051/0004-6361/202037632)*, Astronomy & Astrophysics, 643, A44, 2020. [SciX](https://scixplorer.org/abs/2020A%26A...643A..44S/abstract).

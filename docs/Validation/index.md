@@ -21,7 +21,7 @@ Tests in the `unit` tier drive the small C test executables in `tests/c` (`make 
 
 | Process | Page | Case | Test id | Reference | Tier |
 |---|---|---|---|---|---|
-| Equation of state and material properties | [eos.c](eos.md) | Compositional viscosity matches Spaargaren et al. (2020) | `tests/test_eos.py::test_compositional_viscosity_matches_spaargaren` | Spaargaren et al. (2020) | unit |
+| Equation of state and material properties | [eos.c](eos.md) | Compositional viscosity matches Spaargaren et al. (2020)[^cite-spaargaren2020] | `tests/test_eos.py::test_compositional_viscosity_matches_spaargaren` | Spaargaren et al. (2020) | unit |
 | Equation of state and material properties | [eos.c](eos.md) | Phase boundary matches independent table read | `tests/test_eos.py::test_phase_boundary_matches_independent_table_read` | Cross-implementation cross-check (independent read of liquidus_A11_H13.dat) | unit |
 | Equation of state and material properties | [eos_adamswilliamson.c](eos_adamswilliamson.md) | Density matches the closed-form profile | `tests/test_eos_adamswilliamson.py::test_density_matches_the_closed_form_profile` | Analytical limit | unit |
 | Equation of state and material properties | [eos_composite.c](eos_composite.md) | Fusion equals liquidus minus solidus and phi is linear in entropy | `tests/test_eos_composite.py::test_fusion_equals_liquidus_minus_solidus_and_phi_is_linear_in_entropy` | Analytical limit | unit |
@@ -52,3 +52,5 @@ pytest -o addopts= -m reference_pinned tests --validation-plots
 ```
 
 Without `--validation-plots` the tests assert and write nothing. The command makes every plot again; commit only the pair of the case you changed, because the bytes match only for the same matplotlib and Pillow versions. The tests need the built `spider` binary and the C test executables.
+
+[^cite-spaargaren2020]: R. J. Spaargaren, M. D. Ballmer, D. J. Bower, C. Dorn, P. J. Tackley, *[The influence of bulk composition on the long-term interior-atmosphere evolution of terrestrial exoplanets](https://doi.org/10.1051/0004-6361/202037632)*, Astronomy & Astrophysics, 643, A44, 2020. [SciX](https://scixplorer.org/abs/2020A%26A...643A..44S/abstract).

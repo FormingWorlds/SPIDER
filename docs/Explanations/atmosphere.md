@@ -14,7 +14,7 @@ Here you can find a detailed overview of the SPIDER formulation.
 
 ## Volatile Mass Balance
 
-The mass balance of a given volatile in the interior [^cite-LMC13] is:
+The mass balance of a given volatile in the interior Lebrun et al. (2013)[^cite-lebrun2013] is:
 
 $$X_v^s M^s + X_v^l M^l + X_v^g M^g + m_v^e + m_v^o + m_v^r = X_v^{\rm init} M^m$$
 
@@ -74,7 +74,7 @@ $$\hat{\alpha}_v = \frac{\alpha_v^{{\rm ppm/Pa}^{1/\beta_v}}}{10^6} \frac{P_0^\f
 
 ## Sossi Solubility
 
-For H$_2$O [^cite-SF17]:
+For H$_2$O Schaefer & Fegley (2017)[^cite-schaefer2017]:
 
 $$X_v = A{f_{H_2O}}^\frac{1}{2}+B G f_{H_2O}$$
 
@@ -110,7 +110,7 @@ $$\lambda_s = \frac{g R_p \mu_{\rm v}}{k_b T_s N_A}$$
 
 ### Zahnle escape model
 
-For H$_2$ [^cite-ZGC19]:
+For H$_2$ Zahnle et al. (2019)[^cite-zahnle2019]:
 
 $$\phi_{H_2} \approx \Gamma \frac{(1 \times 10^{12}) f_{H_2} S}{\sqrt{1+0.006S^2}}$$
 
@@ -130,7 +130,7 @@ $$\epsilon = \frac{2}{\sum_j \tau_j^\ast +2}$$
 
 ### Atmosphere temperature structure
 
-Temperature as function of optical depth [^cite-AM85]:
+Temperature as function of optical depth Abe & Matsui (1985)[^cite-abe1985]:
 
 $$T(\tau^\ast) = \left( T_0^4 \frac{(\tau^\ast+1)}{2} +T_\infty^4 \right)^\frac{1}{4}$$
 
@@ -144,7 +144,7 @@ $$F_{sun} = \sigma T_{eqm}^4 = (1-\alpha) \frac{F_0^\prime}{D^2}$$
 
 where $\alpha$ is bolometric albedo, $F_0'$ is averaged solar constant, and $D$ is planet-star distance.
 
-[^cite-LMC13]: Lebrun, T.; Massol, H.; Chassefi\`ere, E.; Davaille, A.; Marcq, E.; Sarda, P.; Leblanc, F.; Brandeis, G., *Thermal evolution of an early magma ocean in interaction with the atmosphere*, J. Geophys. Res.-Planet., 2013.
-[^cite-SF17]: Laura Schaefer; Bruce Fegley, *Redox States of Initial Atmospheres Outgassed on Rocky Planets and Planetesimals*, Astrophys. J., 2017.
-[^cite-ZGC19]: Kevin J. Zahnle; Marko Gacesa; David C. Catling, *Strange messenger: A new history of hydrogen on Earth, as told by Xenon*, Geochim. Cosmochim. Acta, 2019.
-[^cite-AM85]: Abe, Yutaka; Matsui, Takafumi, *The formation of an impact-generated H2O atmosphere and its implications for the early thermal history of the Earth*, J. Geophys. Res. Solid Earth, 1985.
+[^cite-lebrun2013]: T. Lebrun, H. Massol, E. Chassefière, A. Davaille, E. Marcq, P. Sarda, F. Leblanc, G. Brandeis, *[Thermal evolution of an early magma ocean in interaction with the atmosphere](https://doi.org/10.1002/jgre.20068)*, Journal of Geophysical Research: Planets, 118, 1155-1176, 2013. [SciX](https://scixplorer.org/abs/2013JGRE..118.1155L/abstract).
+[^cite-schaefer2017]: L. Schaefer, B. Fegley, *[Redox States of Initial Atmospheres Outgassed on Rocky Planets and Planetesimals](https://doi.org/10.3847/1538-4357/aa784f)*, The Astrophysical Journal, 843, 120, 2017. [SciX](https://scixplorer.org/abs/2017ApJ...843..120S/abstract).
+[^cite-zahnle2019]: K. J. Zahnle, M. Gacesa, D. C. Catling, *[Strange messenger: A new history of hydrogen on Earth, as told by Xenon](https://doi.org/10.1016/j.gca.2018.09.017)*, Geochimica et Cosmochimica Acta, 244, 56-85, 2019. [SciX](https://scixplorer.org/abs/2019GeCoA.244...56Z/abstract).
+[^cite-abe1985]: Y. Abe, T. Matsui, *[The formation of an impact-generated H₂O atmosphere and its implications for the early thermal history of the Earth](https://doi.org/10.1029/jb090is02p0c545)*, Journal of Geophysical Research: Solid Earth, 90, C545, 1985. [SciX](https://scixplorer.org/abs/1985JGR....90C.545A/abstract).

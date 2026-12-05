@@ -42,7 +42,7 @@ Repeat above steps for the solidus to obtain a solidus curve as entropy perturba
 
 ### Entropy of fusion
 
-The entropy difference between liquidus and solidus is constrained by entropy of melting. For MgSiO3, entropy of melting is constant to within ~3% across Earth's mantle pressure range [^cite-SKS09].
+The entropy difference between liquidus and solidus is constrained by entropy of melting. For MgSiO3, entropy of melting is constant to within ~3% across Earth's mantle pressure range Stixrude et al. (2009)[^cite-stixrude2009].
 
 Approaches:
 1. Modeler prescribes $\Delta S_{\rm fus}$ directly at $P_0$
@@ -83,4 +83,4 @@ $$T(P) = T_{\rm ad}(P) \exp{ \left( \frac{\Delta S(P)}{c_P(P)} \right) }$$
 
 where $T_{\rm ad}$ is reference adiabat temperature and $\Delta S$ is entropy perturbation from adiabat.
 
-[^cite-SKS09]: Lars Stixrude; Nico de Koker; Ni Sun; Mainak Mookherjee; Bijaya B. Karki, *Thermodynamics of silicate liquids in the deep Earth*, Earth Planet. Sci. Lett., 2009.
+[^cite-stixrude2009]: L. Stixrude, N. de Koker, N. Sun, M. Mookherjee, B. B. Karki, *[Thermodynamics of silicate liquids in the deep Earth](https://doi.org/10.1016/j.epsl.2008.12.006)*, Earth and Planetary Science Letters, 278, 226-232, 2009. [SciX](https://scixplorer.org/abs/2009E%26PSL.278..226S/abstract).

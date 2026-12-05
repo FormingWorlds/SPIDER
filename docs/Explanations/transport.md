@@ -18,7 +18,7 @@ $$
 
 ### Lagrangian form
 
-For example, Eq. A1 in [^cite-ABE95]:
+For example, Eq. A1 in Abe (1995)[^cite-abe1995]:
 
 $$
 \frac{D \rho}{Dt} + \rho \nabla \cdot \vec{U} = 0
@@ -228,13 +228,13 @@ $$
 \rho \frac{D \omega_i}{Dt} = - \nabla \cdot \vec{J}_i + \rho \dot{w}_i
 $$
 
-This agrees with Eq. A2 in [^cite-ABE95].
+This agrees with Eq. A2 in Abe (1995).
 
 ---
 
 ## Melt transport with barycentric velocity
 
-Analogous to chemical species transport, we can consider the evolution of melt fraction $\phi$ (Eq. 2 in [^cite-ABE95]), where $\phi$ is melt fraction, $\vec{J}_m$ is the mass flux of melt **with respect to local barycentric motion** (the motion of the local barycenter of a fluid element composed of a melt--solid mixture), and $M$ is the melting rate per unit mass.
+Analogous to chemical species transport, we can consider the evolution of melt fraction $\phi$ (Eq. 2 in Abe (1995)), where $\phi$ is melt fraction, $\vec{J}_m$ is the mass flux of melt **with respect to local barycentric motion** (the motion of the local barycenter of a fluid element composed of a melt--solid mixture), and $M$ is the melting rate per unit mass.
 
 When we consider an $n$-component system, only $n-1$ equations are independent because the sum of mass fractions is unity. Therefore, for the simple case of a melt--solid mixture (two components), we only need one equation for melt fraction.
 
@@ -267,7 +267,7 @@ $$
 
 ## Melt and chemical species transport
 
-Following [^cite-ABE95], introduce $i$ components, which are chemical species that we wish to track, and let each component exist in either the melt or solid phase. Then we have two equations describing the mass fraction of each component in the melt and solid phases:
+Following Abe (1995), introduce $i$ components, which are chemical species that we wish to track, and let each component exist in either the melt or solid phase. Then we have two equations describing the mass fraction of each component in the melt and solid phases:
 
 $$
 \rho \frac{D}{Dt}(\phi \omega_{mi}) = -\nabla \cdot \vec{J}_{mi} + \rho M_i,
@@ -375,7 +375,7 @@ So we can express the transport equation as having two right-hand-side contribut
 
 ## Energy transport
 
-Eq. 27 in [^cite-ABE95]:
+Eq. 27 in Abe (1995):
 
 $$
 \rho T \frac{Ds}{Dt}
@@ -417,4 +417,4 @@ The convective (phase) mixing term can probably be incorporated into the heat fl
 
 The precision issue arises because this cancellation disappears for $dS_{\text{liq}}/dr > 0$, and hence $dS/dr$ is driven to a tiny value.
 
-[^cite-ABE95]: Yutaka Abe, *Basic equations for evolution of partially molten mantle and core*, The Earth's Central Part: Its Structure and Dynamics, 1995.
+[^cite-abe1995]: Yutaka Abe, *Basic equations for evolution of partially molten mantle and core*, in Yukutake, T. (ed.), The Earth's Central Part: Its Structure and Dynamics, Terra Sci. Pub. Com., 215-230, 1995.

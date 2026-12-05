@@ -36,7 +36,7 @@ From mixing length theory, heat flux is:
 
 $$J_q = \rho c_p \kappa_{\rm h} \left[ \frac{\partial T}{\partial z}-\left( \frac{\partial T}{\partial z} \right)_s \right] + \rho c_p \kappa \frac{\partial T}{\partial z}$$
 
-For viscous case [^cite-ABE93]:
+For viscous case Abe (1993)[^cite-abe1993]:
 
 $$\kappa_h = \frac{\alpha g l^4}{18 \nu} \left[ \frac{\partial T}{\partial z}-\left( \frac{\partial T}{\partial z} \right)_s \right]$$
 
@@ -88,4 +88,4 @@ This enables three boundary conditions via choice of $E_{in}$:
 2. **$E_{in}=\text{constant}$**: Constant heat flux from core buffers CMB cooling
 3. **$E_{in}=E_{cmb}$**: Isothermal boundary condition (flux from core balances ocean cooling)
 
-[^cite-ABE93]: Yutaka Abe, *Thermal Evolution and Chemical Differentiation of the Terrestrial Magma Ocean*, Evolution of the Earth and Planets, 1993.
+[^cite-abe1993]: Y. Abe, *[Thermal Evolution and Chemical Differentiation of the Terrestrial Magma Ocean](https://doi.org/10.1029/gm074p0041)*, Geophysical Monograph Series, 74, 41-54, 1993. [SciX](https://scixplorer.org/abs/1993GMS....74...41A/abstract).

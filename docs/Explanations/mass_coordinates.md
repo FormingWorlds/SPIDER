@@ -14,7 +14,7 @@ Here you can find a detailed overview of the SPIDER formulation.
 
 ## Mass coordinate definition
 
- [^cite-ABE95] defines:
+ Abe (1995)[^cite-abe1995] defines:
 
 $$\frac{4 \pi}{3} \rho_0 \xi^3 \equiv 4 \pi \int_0^r \rho r^2 dr = m$$
 
@@ -54,11 +54,11 @@ We time step the following equation in SPIDER:
 
 $$\rho T \left( \frac{\partial s}{\partial t} \right)_\xi = - \frac{\rho}{\rho_0 \xi^2} \left(\frac{\partial}{\partial \xi} \right)_t \left( r^2 \left[ \vec{J}_q + \Delta h (\vec{J}_m + \vec{J}_{cm}) \right] \right)$$
 
-This description is known as the "Lagrangian description" [^cite-KWW12] because we are following mass elements.
+This description is known as the "Lagrangian description" Kippenhahn et al. (2012)[^cite-kippenhahn2012] because we are following mass elements.
 
 #### Integral form
 
-[^cite-BSW18] instead solve the integral form:
+Bower et al. (2018)[^cite-bower2018] instead solve the integral form:
 
 $$\int_V \rho T \left( \frac{\partial s}{\partial t} \right)_\xi dV = - \int_A F \cdot n dA + \int_V \rho H dV$$
 
@@ -104,6 +104,6 @@ $$\frac{1}{r^2} \frac{d}{dr} \left( \frac{r^2}{\rho}\frac{dp}{dr} \right) = -4 \
 
 Combined with an EOS of the form $p=p(\rho)$, this is an ordinary second order differential equation for the density or pressure.
 
-[^cite-ABE95]: Yutaka Abe, *Basic equations for evolution of partially molten mantle and core*, The Earth's Central Part: Its Structure and Dynamics, 1995.
-[^cite-KWW12]: Rudolf Kippenhahn; Alfred Weigert; Achim Weiss, *Stellar Structure and Evolution*, Springer, 2012.
-[^cite-BSW18]: Dan J. Bower; Patrick Sanan; Aaron S. Wolf, *Numerical solution of a non-linear conservation law applicable to the interior dynamics of partially molten planets*, Phys. Earth Planet. Inter., 2018.
+[^cite-abe1995]: Yutaka Abe, *Basic equations for evolution of partially molten mantle and core*, in Yukutake, T. (ed.), The Earth's Central Part: Its Structure and Dynamics, Terra Sci. Pub. Com., 215-230, 1995.
+[^cite-kippenhahn2012]: R. Kippenhahn, A. Weigert, A. Weiss, *[Stellar Structure and Evolution](https://doi.org/10.1007/978-3-642-30304-3)*, Astronomy and Astrophysics Library, Springer, 2012. [SciX](https://scixplorer.org/abs/2013sse..book.....K/abstract).
+[^cite-bower2018]: D. J. Bower, P. Sanan, A. S. Wolf, *[Numerical solution of a non-linear conservation law applicable to the interior dynamics of partially molten planets](https://doi.org/10.1016/j.pepi.2017.11.004)*, Physics of the Earth and Planetary Interiors, 274, 49-62, 2018. [SciX](https://scixplorer.org/abs/2018PEPI..274...49B/abstract).
