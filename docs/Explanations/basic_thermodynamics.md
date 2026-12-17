@@ -291,5 +291,5 @@ The two major steps that we now need to perform are:
 1. Recast the velocities in terms of relative velocities, often relative to the centre of mass (barycentric velocity).
 2. Parameterise the resulting fluxes that originate from considering relative velocities.
 
-[^cite-abe1995]: Yutaka Abe, *Basic equations for evolution of partially molten mantle and core*, in Yukutake, T. (ed.), The Earth's Central Part: Its Structure and Dynamics, Terra Sci. Pub. Com., 215-230, 1995.
+[^cite-abe1995]: Y. Abe, *Basic Equations for the Evolution of Partially Molten Mantle and Core*, in T. Yukutake (ed.), The Earth's Central Part: Its Structure and Dynamics, Terra Scientific Publishing Company, Tokyo, 215-230, 1995.
 [^cite-degroot1962]: S. R. de Groot, P. Mazur, *Non-Equilibrium Thermodynamics*, North-Holland Publishing Company, Amsterdam, 1962.

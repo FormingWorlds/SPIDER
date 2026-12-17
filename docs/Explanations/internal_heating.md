@@ -14,7 +14,7 @@ Here you can find a detailed overview of the SPIDER formulation.
 
 ## Radioactive heating
 
-The concentration $X_i$ of a given isotope $i$ is Turcotte & Schubert (2014)[^cite-turcotte2014]:
+The concentration $X_i$ of a given isotope $i$ is given by Turcotte & Schubert (2014)[^cite-turcotte2014]:
 
 $$X_i(t_\mathrm{age})= X_{i0} \exp{\left( \frac{t_\mathrm{age} \ln2}{T_{i1/2}} \right)}$$
 
@@ -50,4 +50,4 @@ $$H(t) = \sum_i H_i(t)$$
 Note that Ruedas (2017)[^cite-ruedas2017] computes bulk element power ensuring internal consistency.
 
 [^cite-turcotte2014]: D. Turcotte, G. Schubert, *[Geodynamics](https://doi.org/10.1017/cbo9780511843877)*, Cambridge University Press, 2014. [SciX](https://scixplorer.org/abs/2014geod.book.....T/abstract).
-[^cite-ruedas2017]: T. Ruedas, *[Radioactive heat production of six geologically important nuclides](https://doi.org/10.1002/2017gc006997)*, Geochemistry, Geophysics, Geosystems, 18, 3530-3541, 2017. [SciX](https://scixplorer.org/abs/2017GGG....18.3530R/abstract).
+[^cite-ruedas2017]: T. Ruedas, *[Radioactive heat production of six geologically important nuclides](https://doi.org/10.1002/2017GC006997)*, Geochemistry, Geophysics, Geosystems, 18, 3530-3541, 2017. [SciX](https://scixplorer.org/abs/2017GGG....18.3530R/abstract).

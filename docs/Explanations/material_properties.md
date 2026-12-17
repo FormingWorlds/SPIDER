@@ -18,7 +18,7 @@ A simple approximation is made to calculate the thermodynamic properties of the 
 
 We consider a mantle that is everywhere in local thermodynamic equilibrium, resulting in uniform compositional profiles.  Driven by buoyancy differences, crystals that form are displaced from their point of crystallization, instantaneously removing heat as they are resorbed by the magma ocean (according to Clausius Clapeyron).  Crystal-melt separation should cause chemical differentiation, however if the timescales for turbulent mixing are sufficiently fast, the mantle will remain homogenous.  Furthermore, persistent differentiation (which is expected for the later stages of crystallization as viscosity rises and timescales lengthen) represents a second-order correction on top of the first order energetics represented by convection, heat dissipation, and crystallization of a uniform composition magma ocean.
 
-We represent the thermodynamics of mantle melting using a pseudo-one-component model, which retains the simplicity of a standard one-component model, while introducing the important multi-component characteristic of a finite temperature interval for melting.  We develop this model in response to the arguments of Stolper & Asimow (2007)[^cite-stolper2007], which shows how many of the most important aspects of mantle melting can be reasonably-represented by a simple one-component model when viewed in pressure-entropy space.  Besides its lack of chemical evolution, the primary shortcoming of this approach is the absence of a thermal melting interval, which arises due to differential chemical partitioning between solid and melt phases, as demonstrated by simple systems with binary loops. 
+We represent the thermodynamics of mantle melting using a pseudo-one-component model, which retains the simplicity of a standard one-component model, while introducing the important multi-component characteristic of a finite temperature interval for melting.  We develop this model in response to the arguments of Stolper & Asimow (2007)[^cite-stolper2007], who show how many of the most important aspects of mantle melting can be reasonably-represented by a simple one-component model when viewed in pressure-entropy space.  Besides its lack of chemical evolution, the primary shortcoming of this approach is the absence of a thermal melting interval, which arises due to differential chemical partitioning between solid and melt phases, as demonstrated by simple systems with binary loops.
 
  It is a useful first approximation to consider a crystallizing magma ocean as a chemically homogenous system, where the evolving chemistries of its constituent phases are assumed to remain in thermodynamic equilibrium maintaining constant bulk composition.  We can therefore approximate the energetics of this system by modifying a standard one-component system, replacing the univariant melting curve in P-T space $T_{\rm fus}(P)$ by a melting interval.
 
@@ -30,7 +30,7 @@ $$T_{\rm liq}(P) = T_{\rm fus}(P) + \Delta T_{\rm fus}(P) / 2$$
 
 $$T_{\rm sol}(P) = T_{\rm fus}(P) - \Delta T_{\rm fus}(P) / 2$$
 
-where the melting interval width is defined by $\Delta T_{\rm fus}(P)=\delta T \cdot T_{\rm fus}(P)$ with $\delta T \approx 0.07$ throughout the mantle Stixrude et al. (2009)[^cite-stixrude2009].
+where the melting interval width is defined by $\Delta T_{\rm fus}(P)=\delta T \cdot T_{\rm fus}(P)$ with $\delta T \approx 0.07$ throughout the mantle (Stixrude et al. (2009)[^cite-stixrude2009]).
 
 ### Solid EOS
 
@@ -60,7 +60,7 @@ In this form, the reference adiabatic temperature simplifies to:
 $$T_{0S}(V) = T_0 \exp \left[ -(\gamma - \gamma_0)/q \right]$$
 
 Though this temperature-independent form of the grüneisen parameter is often used in shock wave experiments, the underlying assumptions of QHA are strongly violated at significant fractions of the melting temperature.
-The most dramatic consequence of the strong anharmonicity present at high temperatures is that thermal expansions are overestimated by 30-100% near melting Wu & Wentzcovitch (2009)[^cite-wu2009], challenging the ability to accurately model melting phase relations.
+The most dramatic consequence of the strong anharmonicity present at high temperatures is that thermal expansions are overestimated by 30-100% near melting (Wu & Wentzcovitch (2009)[^cite-wu2009]), challenging the ability to accurately model melting phase relations.
 
 To maintain a physically reasonable model, we apply lowest-order perturbation theory to account for anharmonicity (e.g. Zharkov & Kalinin (1971)[^cite-zharkov1971], Oganov & Dorogokupets (2003)[^cite-oganov2003]).
 Under near-melting conditions, the grüneisen parameter is no longer independent of temperature, and thus we first describe the reference adiabat for the solid, $T_{0S}^{\rm sol}$ by defining the grüneisen parameter evolution along a reference adiabatic compression curve, $\gamma_{0S}^{\rm sol}$.
@@ -111,7 +111,7 @@ $$+ \frac{3}{2}N k_B \frac{da}{dV}(T^2 - {T_{0S}^{\rm sol}}^2)$$
 
 ### Liquid EOS
 
-To represent the thermodynamics of mantle material in a simple and flexible way, we derive a new parameterization high pressure melt EOS which captures melt behavior while retaining physically meaningful parameters that are easily interpreted in the context of magma ocean crystallization Wolf & Bower (2018)[^cite-wolf2018].
+To represent the thermodynamics of mantle material in a simple and flexible way, we derive a new parameterization high pressure melt EOS which captures melt behavior while retaining physically meaningful parameters that are easily interpreted in the context of magma ocean crystallization (Wolf & Bower (2018)[^cite-wolf2018]).
 
 ### Solution
 
@@ -200,13 +200,13 @@ Herein subscripts "m" and "s" denote that the quantity is determined exclusively
 
 $$\frac{1}{\rho} = \frac{1-\phi}{\rho_{\rm sol}} + \frac{\phi}{\rho_{\rm liq}}$$
 
-Heat capacity, $c_p$ Solomatov (2007)[^cite-solomatov2007], Solomatov & Stevenson (1993)[^cite-solomatov1993] is:
+Heat capacity $c_p$ (Solomatov (2007)[^cite-solomatov2007] and Solomatov & Stevenson (1993)[^cite-solomatov1993]) is:
 
 $$c_p = \frac{\Delta H_{\rm fus}}{\Delta T} = T_{\rm fus} \frac{\Delta S_{\rm fus}}{\Delta T_{\rm fus}}$$
 
 where $T_{\rm fus}$ is temperature of the fusion curve and $\Delta T_{\rm fus} = T_{\rm liq}-T_{\rm sol}$ is the temperature difference between the liquidus and solidus.  Recall that $\Delta H _{\rm fus} = T_{\rm fus} \Delta S_{\rm fus}$ from application of $\Delta S = q_{\rm rev}/T$.  
 
-Thermal expansion coefficient $\alpha$ Solomatov (2007), Solomatov & Stevenson (1993) is:
+Thermal expansion coefficient $\alpha$ (Solomatov (2007) and Solomatov & Stevenson (1993)) is:
 
 $$\alpha = -\frac{\Delta \rho_{\rm fus}}{\rho \Delta T_{\rm fus}}$$
 
@@ -224,7 +224,7 @@ Alternatively:
 
 $$\frac{dT}{dP}\bigg|_S = \frac{\alpha T}{\rho c_p}$$
 
-In Bower et al. (2018)[^cite-bower2018], Bower et al. (2019)[^cite-bower2019] we used the first equation to compute the adiabatic gradient in the mixed phase region, but this involves calculating the gradient of the fusion curve, which is a hypothetical melting curve between the solidus and liquidus.  This is not as convenient, nor as exact, as using the alternative equation which is an exact thermodynamic representation.  Therefore, the preference would be to switch to a formulation akin to the alternative equation.  Tests with SPIDER show that the two equations return different results for $dT/dP|_S$ in the mixed phase region, but the overall cooling trends are often near indistinguishable.
+In Bower et al. (2018)[^cite-bower2018] and Bower et al. (2019)[^cite-bower2019], we used the first equation to compute the adiabatic gradient in the mixed phase region, but this involves calculating the gradient of the fusion curve, which is a hypothetical melting curve between the solidus and liquidus.  This is not as convenient, nor as exact, as using the alternative equation which is an exact thermodynamic representation.  Therefore, the preference would be to switch to a formulation akin to the alternative equation.  Tests with SPIDER show that the two equations return different results for $dT/dP|_S$ in the mixed phase region, but the overall cooling trends are often near indistinguishable.
 
 Together, these expressions represent a thermodynamically consistent metastable combination of solid and melt phases, chosen to best mimic the behavior of the multicomponent mantle over the melting interval.  Outside of the mixed-phase region the quantities are equal to their melt and solid values exclusively, as for temperature.  This model provides thermodynamic properties as a function of pressure and entropy for the melt, solid, and mixed phase that are input to the evolution model i.e., $\phi$, $T$, $\rho$, $c_p$, $\alpha$, and $dT/dP|_S$.
 
@@ -283,12 +283,12 @@ since $T = T_0(1 + \Delta T' )$. Also, $V_a(P_0) =\exp(-P_0/P_i)$ is a constant 
 
 [^cite-stolper2007]: E. Stolper, P. Asimow, *[Insights into mantle melting from graphical analysis of one-component systems](https://doi.org/10.2475/08.2007.01)*, American Journal of Science, 307, 1051-1139, 2007. [SciX](https://scixplorer.org/abs/2007AmJS..307.1051S/abstract).
 [^cite-stixrude2009]: L. Stixrude, N. de Koker, N. Sun, M. Mookherjee, B. B. Karki, *[Thermodynamics of silicate liquids in the deep Earth](https://doi.org/10.1016/j.epsl.2008.12.006)*, Earth and Planetary Science Letters, 278, 226-232, 2009. [SciX](https://scixplorer.org/abs/2009E%26PSL.278..226S/abstract).
-[^cite-mosenfelder2009]: J. L. Mosenfelder, P. D. Asimow, D. J. Frost, D. C. Rubie, T. J. Ahrens, *[The MgSiO₃ system at high pressure: Thermodynamic properties of perovskite, postperovskite, and melt from global inversion of shock and static compression data](https://doi.org/10.1029/2008jb005900)*, Journal of Geophysical Research: Solid Earth, 114, 2008JB005900, 2009. [SciX](https://scixplorer.org/abs/2009JGRB..114.1203M/abstract).
+[^cite-mosenfelder2009]: J. L. Mosenfelder, P. D. Asimow, D. J. Frost, D. C. Rubie, T. J. Ahrens, *[The MgSiO$_3$ system at high pressure: Thermodynamic properties of perovskite, postperovskite, and melt from global inversion of shock and static compression data](https://doi.org/10.1029/2008JB005900)*, Journal of Geophysical Research: Solid Earth, 114, B01203, 2009. [SciX](https://scixplorer.org/abs/2009JGRB..114.1203M/abstract).
 [^cite-wu2009]: Z. Wu, R. M. Wentzcovitch, *[Effective semiempirical ansatz for computing anharmonic free energies](https://doi.org/10.1103/physrevb.79.104304)*, Physical Review B, 79, 104304, 2009. [SciX](https://scixplorer.org/abs/2009PhRvB..79j4304W/abstract).
 [^cite-zharkov1971]: V. N. Zharkov, V. A. Kalinin, *[Equations of State for Solids at High Pressures and Temperatures](https://doi.org/10.1007/978-1-4757-1517-0)*, Springer, 1971.
 [^cite-oganov2003]: A. R. Oganov, P. I. Dorogokupets, *[All-electron and pseudopotential study of MgO: Equation of state, anharmonicity, and stability](https://doi.org/10.1103/physrevb.67.224110)*, Physical Review B, 67, 224110, 2003. [SciX](https://scixplorer.org/abs/2003PhRvB..67v4110O/abstract).
-[^cite-wolf2018]: A. S. Wolf, D. J. Bower, *[An equation of state for high pressure-temperature liquids (RTpress) with application to MgSiO₃ melt](https://doi.org/10.1016/j.pepi.2018.02.004)*, Physics of the Earth and Planetary Interiors, 278, 59-74, 2018. [SciX](https://scixplorer.org/abs/2018PEPI..278...59W/abstract).
-[^cite-abe1993]: Y. Abe, *[Thermal Evolution and Chemical Differentiation of the Terrestrial Magma Ocean](https://doi.org/10.1029/gm074p0041)*, Geophysical Monograph Series, 74, 41-54, 1993. [SciX](https://scixplorer.org/abs/1993GMS....74...41A/abstract).
+[^cite-wolf2018]: A. S. Wolf, D. J. Bower, *[An equation of state for high pressure-temperature liquids (RTpress) with application to MgSiO$_3$ melt](https://doi.org/10.1016/j.pepi.2018.02.004)*, Physics of the Earth and Planetary Interiors, 278, 59-74, 2018. [SciX](https://scixplorer.org/abs/2018PEPI..278...59W/abstract).
+[^cite-abe1993]: Y. Abe, *[Thermal Evolution and Chemical Differentiation of the Terrestrial Magma Ocean](https://doi.org/10.1029/gm074p0041)*, in Evolution of the Earth and Planets, Geophysical Monograph Series, 74, 41-54, 1993. [SciX](https://scixplorer.org/abs/1993GMS....74...41A/abstract).
 [^cite-ohtani1983]: E. Ohtani, *[Melting temperature distribution and fractionation in the lower mantle](https://doi.org/10.1016/0031-9201(83)90003-1)*, Physics of the Earth and Planetary Interiors, 33, 12-25, 1983. [SciX](https://scixplorer.org/abs/1983PEPI...33...12O/abstract).
 [^cite-solomatov2007]: V. Solomatov, *[Magma Oceans and Primordial Mantle Differentiation](https://doi.org/10.1016/b978-044452748-6.00141-3)*, in G. Schubert (ed.), Treatise on Geophysics, Evolution of the Earth, Elsevier, 9, 91-119, 2007. [SciX](https://scixplorer.org/abs/2007evea.book...91S/abstract).
 [^cite-solomatov1993]: V. S. Solomatov, D. J. Stevenson, *[Nonfractional crystallization of a terrestrial magma ocean](https://doi.org/10.1029/92je02579)*, Journal of Geophysical Research: Planets, 98, 5391-5406, 1993. [SciX](https://scixplorer.org/abs/1993JGR....98.5391S/abstract).

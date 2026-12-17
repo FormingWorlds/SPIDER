@@ -16,7 +16,7 @@ Here you can find a detailed overview of the SPIDER formulation.
 
 ### Analytical form
 
-Following Bower et al. (2018)[^cite-bower2018], the weak form of the toy model. Energy conservation is:
+Following Bower et al. (2018)[^cite-bower2018], we write the toy model in weak form. Energy conservation is:
 
 $$- \nabla \cdot \vec{F} = 0$$
 
@@ -87,7 +87,7 @@ By construction, when $\delta S=0$:
 
 $$F(r,t) = F(S_{eqm}(r)) = F_{top}$$
 
-The evolution equation for the toy model Bower et al. (2018):
+The evolution equation for the toy model (Bower et al. (2018)):
 
 $$\frac{\partial S}{\partial t} = - \frac{\partial F}{\partial r}$$
 

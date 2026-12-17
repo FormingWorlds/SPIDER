@@ -42,7 +42,7 @@ Repeat above steps for the solidus to obtain a solidus curve as entropy perturba
 
 ### Entropy of fusion
 
-The entropy difference between liquidus and solidus is constrained by entropy of melting. For MgSiO3, entropy of melting is constant to within ~3% across Earth's mantle pressure range Stixrude et al. (2009)[^cite-stixrude2009].
+The entropy difference between liquidus and solidus is constrained by entropy of melting. For MgSiO3, entropy of melting is constant to within ~3% across Earth's mantle pressure range (Stixrude et al. (2009)[^cite-stixrude2009]).
 
 Approaches:
 1. Modeler prescribes $\Delta S_{\rm fus}$ directly at $P_0$

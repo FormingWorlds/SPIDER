@@ -417,4 +417,4 @@ The convective (phase) mixing term can probably be incorporated into the heat fl
 
 The precision issue arises because this cancellation disappears for $dS_{\text{liq}}/dr > 0$, and hence $dS/dr$ is driven to a tiny value.
 
-[^cite-abe1995]: Yutaka Abe, *Basic equations for evolution of partially molten mantle and core*, in Yukutake, T. (ed.), The Earth's Central Part: Its Structure and Dynamics, Terra Sci. Pub. Com., 215-230, 1995.
+[^cite-abe1995]: Y. Abe, *Basic Equations for the Evolution of Partially Molten Mantle and Core*, in T. Yukutake (ed.), The Earth's Central Part: Its Structure and Dynamics, Terra Scientific Publishing Company, Tokyo, 215-230, 1995.

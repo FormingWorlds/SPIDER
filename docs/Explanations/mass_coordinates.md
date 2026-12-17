@@ -54,7 +54,7 @@ We time step the following equation in SPIDER:
 
 $$\rho T \left( \frac{\partial s}{\partial t} \right)_\xi = - \frac{\rho}{\rho_0 \xi^2} \left(\frac{\partial}{\partial \xi} \right)_t \left( r^2 \left[ \vec{J}_q + \Delta h (\vec{J}_m + \vec{J}_{cm}) \right] \right)$$
 
-This description is known as the "Lagrangian description" Kippenhahn et al. (2012)[^cite-kippenhahn2012] because we are following mass elements.
+This description is known as the "Lagrangian description" (Kippenhahn et al. (2012)[^cite-kippenhahn2012]) because we are following mass elements.
 
 #### Integral form
 
@@ -104,6 +104,6 @@ $$\frac{1}{r^2} \frac{d}{dr} \left( \frac{r^2}{\rho}\frac{dp}{dr} \right) = -4 \
 
 Combined with an EOS of the form $p=p(\rho)$, this is an ordinary second order differential equation for the density or pressure.
 
-[^cite-abe1995]: Yutaka Abe, *Basic equations for evolution of partially molten mantle and core*, in Yukutake, T. (ed.), The Earth's Central Part: Its Structure and Dynamics, Terra Sci. Pub. Com., 215-230, 1995.
+[^cite-abe1995]: Y. Abe, *Basic Equations for the Evolution of Partially Molten Mantle and Core*, in T. Yukutake (ed.), The Earth's Central Part: Its Structure and Dynamics, Terra Scientific Publishing Company, Tokyo, 215-230, 1995.
 [^cite-kippenhahn2012]: R. Kippenhahn, A. Weigert, A. Weiss, *[Stellar Structure and Evolution](https://doi.org/10.1007/978-3-642-30304-3)*, Astronomy and Astrophysics Library, Springer, 2012. [SciX](https://scixplorer.org/abs/2013sse..book.....K/abstract).
 [^cite-bower2018]: D. J. Bower, P. Sanan, A. S. Wolf, *[Numerical solution of a non-linear conservation law applicable to the interior dynamics of partially molten planets](https://doi.org/10.1016/j.pepi.2017.11.004)*, Physics of the Earth and Planetary Interiors, 274, 49-62, 2018. [SciX](https://scixplorer.org/abs/2018PEPI..274...49B/abstract).

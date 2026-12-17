@@ -12,7 +12,7 @@ The sections below detail two validation cases, their tolerances, and their test
 
 **Why this check exists.** Table reading routines can swap solidus and liquidus arrays, misplace table indices, or apply incorrect unit conversions. A wrong phase boundary misidentifies the melting state of the mantle without an error message.
 
-**What it tests.** The phase boundaries are the liquidus, the entropy above which the mantle is fully molten, and the solidus, below which it is fully solid. The test evaluates the loaded liquidus against an independent read of `liquidus_A11_H13.dat` (Andrault et al. 2011 liquidus with the Hirschmann 2013 solidus companion). It checks interpolation at the P = 0 table edge, a mid-mantle node, and an off-node deep point. The solidus entropy at 10 GPa (about 1524 J/kg/K) sits far from the pinned liquidus entropy (about 2128 J/kg/K), guarding against swapped boundaries. Sibling test `test_viscosity_and_conductivity_dispatch_per_phase` pins per-phase transport dispatch with a 19-decade melt to solid contrast.
+**What it tests.** The phase boundaries are the liquidus, the entropy above which the mantle is fully molten, and the solidus, below which it is fully solid. The test evaluates the loaded liquidus against an independent read of `liquidus_A11_H13.dat` (Andrault et al. (2011)[^cite-andrault2011] liquidus with the Hirschmann 2013 solidus companion). It checks interpolation at the P = 0 table edge, a mid-mantle node, and an off-node deep point. The solidus entropy at 10 GPa (about 1524 J/kg/K) sits far from the pinned liquidus entropy (about 2128 J/kg/K), guarding against swapped boundaries. Sibling test `test_viscosity_and_conductivity_dispatch_per_phase` pins per-phase transport dispatch with a 19-decade melt to solid contrast.
 
 **How we know the right answer.** The independent reader evaluates the raw table file using Python numpy interpolation. The C interpolation reproduces these reference values to rel 1e-12.
 
@@ -26,7 +26,7 @@ The sections below detail two validation cases, their tolerances, and their test
 **How to read the plot.** The x-axis is the pressure in GPa and the y-axis the entropy of the liquidus in J/kg/K. The line is the liquidus table `liquidus_A11_H13.dat` read with numpy (every 10th node, context). The circles are the asserted values of eos.c at 3 probes. These are the table edge at 0 GPa, a table node at 10 GPa, and an off-node point at 65.5 GPa. The cross is the solidus at 10 GPa, 1524.43 J kg$^{-1}$ K$^{-1}$, which must differ from the code value by more than 100. A pass means that the circles lie on the line (relative 1e-12).
 
 ??? info "Test details"
-    - Reference: Cross-implementation cross-check of the loaded melt phase boundary against an independent read of liquidus_A11_H13.dat (Andrault et al. 2011 liquidus with the Hirschmann 2013 solidus companion).
+    - Reference: Cross-implementation cross-check of the loaded melt phase boundary against an independent read of liquidus_A11_H13.dat (Andrault et al. (2011) liquidus with the Hirschmann 2013 solidus companion).
     - Tolerance: rel 1e-12 at the P = 0 table edge, a mid-mantle node, and an off-node deep point.
     - Test id: `tests/test_eos.py::test_phase_boundary_matches_independent_table_read`
     - Command: `make tests_c`, then `pytest -o addopts= tests/test_eos.py::test_phase_boundary_matches_independent_table_read` (add `--validation-plots` to write the plot pair)
@@ -62,3 +62,5 @@ The sections below detail two validation cases, their tolerances, and their test
 - `tests/test_eos.py`: `test_phase_boundary_matches_independent_table_read`, `test_compositional_viscosity_matches_spaargaren`.
 
 [^cite-spaargaren2020]: R. J. Spaargaren, M. D. Ballmer, D. J. Bower, C. Dorn, P. J. Tackley, *[The influence of bulk composition on the long-term interior-atmosphere evolution of terrestrial exoplanets](https://doi.org/10.1051/0004-6361/202037632)*, Astronomy & Astrophysics, 643, A44, 2020. [SciX](https://scixplorer.org/abs/2020A%26A...643A..44S/abstract).
+
+[^cite-andrault2011]: D. Andrault, N. Bolfan-Casanova, G. Lo Nigro, M. A. Bouhifd, G. Garbarino, M. Mezouar, *[Solidus and liquidus profiles of chondritic mantle: Implication for melting of the Earth across its history](https://doi.org/10.1016/j.epsl.2011.02.006)*, Earth and Planetary Science Letters, 304, 251-259, 2011. [SciX](https://scixplorer.org/abs/2011E%26PSL.304..251A/abstract).
