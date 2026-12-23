@@ -9,7 +9,7 @@ static PetscErrorCode SetMeshPressureGradientFromRadius( EOS, DM, Vec, Vec );
 static PetscErrorCode SetMeshSphericalArea( DM, Vec, Vec );
 static PetscErrorCode SetMeshSphericalVolume( Ctx *, Vec, Vec );
 static PetscErrorCode SetMeshMass( EOS, Ctx * );
-static PetscErrorCode CheckMeshMass( Ctx * );
+static PetscErrorCode CheckMeshCells( Ctx * );
 static PetscErrorCode GetRadiusFromMassCoordinate( Ctx * );
 static PetscErrorCode RadiusIsMassCoordinate( Ctx * );
 
@@ -44,12 +44,11 @@ PetscErrorCode set_mesh( Ctx *E)
         ierr = SetMeshMass( P->eos_mesh, E );CHKERRQ(ierr);
     }
 
-    ierr = CheckMeshMass( E );CHKERRQ(ierr);
-
     /* geometry terms without 4*pi prefactor */
     ierr = SetMeshSphericalArea( da_b, M->radius_b, M->area_b);CHKERRQ(ierr);
     ierr = SetMeshSphericalArea( da_s, M->radius_s, M->area_s );CHKERRQ(ierr);
     ierr = SetMeshSphericalVolume( E, M->radius_b, M->volume_s);CHKERRQ(ierr);
+    ierr = CheckMeshCells( E );CHKERRQ(ierr);
 
     /* mantle mass also needed for atmosphere calculations */
     P->atmosphere_parameters->mantle_mass_ptr = &M->mantle_mass;
@@ -419,22 +418,25 @@ static PetscErrorCode SetMeshMass( const EOS eos, Ctx *E)
     PetscFunctionReturn(0);
 }
 
-/* The mass of a cell divides its heat flow, so it must be positive and finite */
-static PetscErrorCode CheckMeshMass( Ctx *E )
+/* The mass of a cell divides its heat flow, so it must be positive and finite. The volume must be
+   positive too: a negative density in a cell with swapped faces gives a positive mass. */
+static PetscErrorCode CheckMeshCells( Ctx *E )
 {
     PetscErrorCode    ierr;
-    const PetscScalar *arr_m;
+    const PetscScalar *arr_m,*arr_v;
     PetscInt          i,ilo,w;
 
     PetscFunctionBeginUser;
     ierr = DMDAGetCorners(E->da_s,&ilo,0,0,&w,0,0);CHKERRQ(ierr);
     ierr = DMDAVecGetArrayRead(E->da_s,E->mesh.mass_s,&arr_m);CHKERRQ(ierr);
+    ierr = DMDAVecGetArrayRead(E->da_s,E->mesh.volume_s,&arr_v);CHKERRQ(ierr);
     for(i=ilo; i<ilo+w; ++i){
-        if( PetscIsInfOrNanScalar(arr_m[i]) || arr_m[i] <= 0.0 ){
-            SETERRQ2(PETSC_COMM_WORLD,PETSC_ERR_ARG_OUTOFRANGE,"The mass of cell %d is %g, it must be positive and finite",i,(double)arr_m[i]);
+        if( PetscIsInfOrNanScalar(arr_m[i]) || arr_m[i] <= 0.0 || arr_v[i] <= 0.0 ){
+            SETERRQ3(PETSC_COMM_WORLD,PETSC_ERR_ARG_OUTOFRANGE,"The mass of cell %d is %g and its volume %g, both must be positive and finite",i,(double)arr_m[i],(double)arr_v[i]);
         }
     }
     ierr = DMDAVecRestoreArrayRead(E->da_s,E->mesh.mass_s,&arr_m);CHKERRQ(ierr);
+    ierr = DMDAVecRestoreArrayRead(E->da_s,E->mesh.volume_s,&arr_v);CHKERRQ(ierr);
 
     PetscFunctionReturn(0);
 }

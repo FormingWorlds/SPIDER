@@ -64,9 +64,9 @@ $$\int_V \rho T \left( \frac{\partial s}{\partial t} \right)_\xi dV = - \int_A F
 
 In a cell of the mesh, $\int \rho\, dV$ is the mass $m$ of the cell. The cell equation has this mass in 2 terms: the change of the entropy, $m T\, ds/dt$, and the internal heating, $m H$.
 
-SPIDER takes $m$ from the density of the structure, which is the Adams-Williamson profile or the external mesh file, so the mass does not change during a run. A mesh file that gives a cell a mass that is not positive and finite stops SPIDER.
+SPIDER takes $m$ from the density of the structure, which is the Adams-Williamson profile or the external mesh file, so the mass does not change during a run. A mesh that gives a cell a mass or a volume that is not positive and finite stops SPIDER.
 
-The lookup tables hold a 2nd density, which changes with the entropy of the cell. It enters only the transport: the heat fluxes, the melt separation, and the kinematic viscosity, which also sets the convection regime. The check of the cell mass is in [matprop.c](../Validation/matprop.md#a-column-of-one-temperature-cools-at-the-radiation-law).
+The lookup tables hold a 2nd density, which changes with the entropy of the cell. It enters the transport: the heat fluxes, the melt separation, and the kinematic viscosity, which also sets the convection regime. The densities of melt and solid also set the melt volume fraction, the thermal expansion and the adiabatic temperature gradient of a partly molten cell. The mass of the cell does not use them. The check of the cell mass is in [matprop.c](../Validation/matprop.md#a-column-of-one-temperature-cools-at-the-radiation-law).
 
 #### Fluxes
 

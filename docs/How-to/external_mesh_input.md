@@ -31,7 +31,7 @@ r_s[ns-1] P_s[ns-1] rho_s[ns-1] g_s[ns-1]
     - Ordering is surface (largest radius) to CMB (smallest radius)
     - Gravity should be negative (inward)
     - `ns = nb - 1`
-    - The density at each staggered node must give a cell mass that is positive and finite; SPIDER stops otherwise, because this mass sets how fast the cell cools
+    - The density at each staggered node must give a cell mass that is positive and finite, and the radii of the faces must decrease from the surface to the core; SPIDER stops otherwise, because the mass sets how fast the cell cools
     - First line starts with `#` and contains `nb` and `ns`
 
 ## 3. Quick example
