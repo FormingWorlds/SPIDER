@@ -345,6 +345,19 @@ def test_prescribed_tidal_heating_is_uniform_and_steady(heating_run):
 
 
 @pytest.mark.physics_invariant
+def test_internal_heat_enters_a_cell_with_the_mass_of_the_mesh(heating_run):
+    """The heat budget of a cell closes with m H, where m is the mass of the mesh."""
+    doc = read_output(heating_run, 200)
+    mass, volume = data_si(doc, 'mass_s'), data_si(doc, 'volume_s')  # kg, m^3
+    heating = data_si(doc, 'Hradio_s') + data_si(doc, 'Htidal_s')  # W/kg
+    stored = mass * data_si(doc, 'temp_s') * data_si(doc, 'dSdt_s')  # W
+    source = stored - np.diff(data_si(doc, 'Etot_b'))  # W
+    np.testing.assert_allclose(source, mass * heating, rtol=1e-6)
+    # The mass from the density of the tables lies outside the tolerance.
+    assert np.max(np.abs(data_si(doc, 'rho_s') * volume / mass - 1.0)) > 0.01
+
+
+@pytest.mark.physics_invariant
 def test_tidal_heating_profile_from_file_is_recovered(blackbody_short, run_spider, tmp_path):
     """HTIDAL 2 reads a per-node heating profile and applies it verbatim.
 

@@ -180,41 +180,33 @@ def test_viscosity_rises_monotonically_across_rheological_transition(blackbody_s
 
 @pytest.mark.physics_invariant
 def test_cell_capacity_is_structure_mass_times_temperature(blackbody_short):
-    """Each cell cools as T dS with the mass that the mesh gives it.
-
-    The capacity of a cell must hold the shell mass of the structure,
-    which is constant, and not the density that the lookup tables give
-    at the entropy of the moment. The heat that leaves a cell through
-    its 2 faces then equals mass times T dS/dt.
-    """
+    """Without a heat source, mesh mass times T dS/dt is the net heat flow into a cell."""
     doc = read_output(blackbody_short, 200)
     mass, temp = data_si(doc, 'mass_s'), data_si(doc, 'temp_s')  # kg, K
-    np.testing.assert_allclose(data_si(doc, 'capacitance_s'), mass * temp, rtol=1e-12)
-    # Heat flow in minus heat flow out, W; this run has no heat source.
-    gain = np.diff(data_si(doc, 'Etot_b'))
-    np.testing.assert_allclose(mass * temp * data_si(doc, 'dSdt_s'), gain, rtol=1e-9)
+    capacity = mass * temp  # kg K
+    np.testing.assert_allclose(data_si(doc, 'capacitance_s'), capacity, rtol=1e-12)
+    gain = np.diff(data_si(doc, 'Etot_b'))  # W
+    np.testing.assert_allclose(capacity * data_si(doc, 'dSdt_s'), gain, rtol=1e-9)
     # The density of the tables would give another mass.
     table = data_si(doc, 'rho_s') * data_si(doc, 'volume_s')
     assert np.max(np.abs(table / mass - 1.0)) > 0.01
 
 
 def _write_column(folder):
-    """Tables of one constant heat capacity and density, and a mesh of another density.
-
-    Returns the command-line options that make SPIDER read them.
-    """
+    """Write tables of constant properties and a mesh of lower density; return the options."""
     P, S = np.linspace(0.0, 2.0e11, 5), np.linspace(100.0, 3600.0, 701)
     columns = {
         'temp': T_START * np.exp((S - S_START) / CP),
-        'rho': np.full(S.size, RHO_TABLE),
-        'cp': np.full(S.size, CP),
-        'alpha': np.zeros(S.size),
-        'dTdPs': np.zeros(S.size),
+        'rho': RHO_TABLE,
+        'cp': CP,
+        'alpha': 0.0,
+        'dTdPs': 0.0,
     }
+    # This conductivity, W/m/K, keeps the temperature spread below 0.5 K.
     options = ['-phase_names', 'melt', '-melt_cond', '5.0e13']
     for name, values in columns.items():
         path = folder / f'{name}.dat'
-        write_2d_table(path, P, S, np.tile(values, (P.size, 1)))
+        write_2d_table(path, P, S, np.broadcast_to(values, (P.size, S.size)))
         options += [f'-melt_{name}_filename', path]
     faces = np.linspace(R_SURFACE, R_CORE, 20)
     lines = [f'# {faces.size} {faces.size - 1}']
@@ -227,7 +219,7 @@ def _write_column(folder):
     options += ['-ic_adiabat_entropy', S_START, '-ic_dsdr', 0.0, '-teqm', 0.0]
     for switch in ('CONVECTION', 'MIXING', 'SEPARATION', 'PARAM_UTBL'):
         options += [f'-{switch}', 0]
-    # The core cools with the mantle; at this density it holds 3e-5 of the heat.
+    # The core cools with the mantle; at this density it holds 4e-5 of the heat.
     return options + ['-rho_core', 1.0]
 
 
@@ -245,44 +237,48 @@ def test_a_column_of_one_temperature_cools_at_the_radiation_law(
 ):
     """A well-mixed column with the mass of the structure cools as a grey body.
 
-    Analytical anchor: conduction holds the column at one temperature, no
-    heat enters from the core, and the surface radiates to a black sky,
-    so the time to a temperature follows from the integral of the
-    radiation law. The tables hold a density 4.2 % above that of the
-    mesh; a capacity with that density cools 4.2 % too slowly.
+    Analytical anchor: conduction holds the column at one temperature,
+    the core gives less than 1e-4 of the heat, and the surface radiates
+    to a black sky, so the time to a temperature follows from the
+    integral of the radiation law. The tables hold a density 4.2 % above
+    that of the mesh; a capacity with that density cools 4.2 % too slowly.
     """
     outdir = run_spider(
         overrides=(*_write_column(tmp_path), '-nstepsmacro', '10', '-dtmacro', '45'),
         name='one_temperature',
     )
-    times = np.arange(45, 451, 45)
-    T = []
-    for t in times:
-        temp = data_si(read_output(outdir, t), 'temp_s')  # K
+    times, T = [], []
+    for t in range(45, 451, 45):
+        doc = read_output(outdir, t)
+        temp, heat_flow = data_si(doc, 'temp_s'), data_si(doc, 'Etot_b')  # K, W
         assert np.ptp(temp) < 0.5
+        assert heat_flow[-1] < 1.0e-4 * heat_flow[0]
+        np.testing.assert_allclose(data_si(doc, 'rho_s'), RHO_TABLE, rtol=1e-9)
+        times.append(doc['time_years'])
         T.append(temp[0])
-    T = np.array(T)
+    times, T = np.array(times), np.array(T)
     # The column must cool far enough to make the T^4 law visible.
     assert np.all(np.diff(T) < 0) and T[-1] < 0.6 * T_START
-    np.testing.assert_allclose(times, _cooling_time(T, RHO_STRUCTURE), rtol=5.0e-3)
+    law_time = _cooling_time(T, RHO_STRUCTURE)
+    np.testing.assert_allclose(times, law_time, rtol=5.0e-3)
     assert np.all(np.abs(times / _cooling_time(T, RHO_TABLE) - 1.0) > 0.03)
 
     def figure():
         import matplotlib.pyplot as plt
 
-        fine = np.linspace(T_START, T[-1], 60)
+        fine = np.linspace(T_START, 1500.0, 60)
         fig, (top, low) = plt.subplots(
             2, 1, figsize=(6, 5), sharex=True, height_ratios=(2, 1), layout='constrained'
         )
-        for name, density, style in (
-            ('structure', RHO_STRUCTURE, 'C0-'),
-            ('table', RHO_TABLE, 'C1--'),
+        mesh_law = _cooling_time(fine, RHO_STRUCTURE)
+        for name, law, style in (
+            ('structure', mesh_law, 'C0-'),
+            ('table', _cooling_time(fine, RHO_TABLE), 'C1--'),
         ):
-            law = _cooling_time(fine, density)
             top.plot(law, fine, style, label=f'Radiation law, {name} mass')
-            low.plot(law[1:], law[1:] / _cooling_time(fine[1:], RHO_STRUCTURE), style)
+            low.plot(law[1:], law[1:] / mesh_law[1:], style)
         top.plot(times, shown(T), 'o', zorder=3, label='SPIDER')
-        low.plot(times, shown(times / _cooling_time(T, RHO_STRUCTURE)), 'o', zorder=3)
+        low.plot(times, shown(times / law_time), 'o', zorder=3)
         top.set_ylabel('Temperature [K]')
         low.set_ylabel('Time /\nlaw time')
         low.set_xlabel('Time [yr]')

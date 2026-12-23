@@ -14,7 +14,7 @@ Here you can find a detailed overview of the SPIDER formulation.
 
 ## Mass coordinate definition
 
- [^cite-ABE95] defines:
+ [^cite-abe1995] defines:
 
 $$\frac{4 \pi}{3} \rho_0 \xi^3 \equiv 4 \pi \int_0^r \rho r^2 dr = m$$
 
@@ -54,21 +54,23 @@ We time step the following equation in SPIDER:
 
 $$\rho T \left( \frac{\partial s}{\partial t} \right)_\xi = - \frac{\rho}{\rho_0 \xi^2} \left(\frac{\partial}{\partial \xi} \right)_t \left( r^2 \left[ \vec{J}_q + \Delta h (\vec{J}_m + \vec{J}_{cm}) \right] \right)$$
 
-This description is known as the "Lagrangian description" [^cite-KWW12] because we are following mass elements.
+This description is known as the "Lagrangian description" [^cite-kippenhahn2012] because we are following mass elements.
 
 #### Integral form
 
-[^cite-BSW18] instead solve the integral form:
+[^cite-bower2018] instead solve the integral form:
 
 $$\int_V \rho T \left( \frac{\partial s}{\partial t} \right)_\xi dV = - \int_A F \cdot n dA + \int_V \rho H dV$$
 
-In a cell of the mesh, $\int \rho\, dV$ is the mass $m$ of the cell. SPIDER takes it from the density of the structure, which is the Adams-Williamson profile or the external mesh file, so the mass does not change during a run. The left side of the cell equation is then $m T\, dS/dt$, and the last term is $m H$ with the same $m$. The density of the lookup tables, which changes with the entropy of the cell, enters only the fluxes and the melt separation. The check of this mass is in [matprop.c](../Validation/matprop.md#a-column-of-one-temperature-cools-at-the-radiation-law).
+In a cell of the mesh, $\int \rho\, dV$ is the mass $m$ of the cell. SPIDER takes it from the density of the structure, which is the Adams-Williamson profile or the external mesh file, so the mass does not change during a run. The left side of the cell equation is then $m T\, dS/dt$, and the last term is $m H$ with the same $m$. The density of the lookup tables, which changes with the entropy of the cell, enters only the transport: the fluxes, the kinematic viscosity, which also sets the convection regime, and the melt separation. A mesh file that gives a cell a mass that is not positive and finite stops SPIDER. The check of this mass is in [matprop.c](../Validation/matprop.md#a-column-of-one-temperature-cools-at-the-radiation-law).
 
 #### Fluxes
 
 Heat flux becomes:
 
-$$\vec{J}_q=-\rho T \kappa_h \frac{\partial S}{\partial r} = -\rho T \kappa_h \frac{\rho}{\rho_0} \left( \frac{r}{\xi} \right)^2 \left(\frac{\partial S}{\partial \xi} \right)_t$$
+$$\vec{J}_q=-\rho_\mathrm{eos} T \kappa_h \frac{\partial S}{\partial r} = -\rho_\mathrm{eos} T \kappa_h \frac{\rho}{\rho_0} \left( \frac{r}{\xi} \right)^2 \left(\frac{\partial S}{\partial \xi} \right)_t$$
+
+Here $\rho_\mathrm{eos}$ is the density of the lookup tables, and $\rho$ and its mean $\rho_0$ are the density of the structure, which sets the mass coordinate $\xi$.
 
 ## Hydrostatic pressure
 
@@ -106,6 +108,6 @@ $$\frac{1}{r^2} \frac{d}{dr} \left( \frac{r^2}{\rho}\frac{dp}{dr} \right) = -4 \
 
 Combined with an EOS of the form $p=p(\rho)$, this is an ordinary second order differential equation for the density or pressure.
 
-[^cite-ABE95]: Yutaka Abe, *Basic equations for evolution of partially molten mantle and core*, The Earth's Central Part: Its Structure and Dynamics, 1995.
-[^cite-KWW12]: Rudolf Kippenhahn; Alfred Weigert; Achim Weiss, *Stellar Structure and Evolution*, Springer, 2012.
-[^cite-BSW18]: Dan J. Bower; Patrick Sanan; Aaron S. Wolf, *Numerical solution of a non-linear conservation law applicable to the interior dynamics of partially molten planets*, Phys. Earth Planet. Inter., 2018.
+[^cite-abe1995]: Yutaka Abe, *Basic equations for evolution of partially molten mantle and core*, The Earth's Central Part: Its Structure and Dynamics, 1995.
+[^cite-kippenhahn2012]: Rudolf Kippenhahn; Alfred Weigert; Achim Weiss, *Stellar Structure and Evolution*, Springer, 2012.
+[^cite-bower2018]: Dan J. Bower; Patrick Sanan; Aaron S. Wolf, *Numerical solution of a non-linear conservation law applicable to the interior dynamics of partially molten planets*, Phys. Earth Planet. Inter., 2018.

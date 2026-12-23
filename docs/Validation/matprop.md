@@ -36,7 +36,7 @@ The text below details each check, its tolerance, and its test command.
 
 **Why this check exists.** A cell has 2 densities in SPIDER. The mesh has the density of the structure, which gives the mass of the cell. The lookup tables have a density that depends on the entropy of the cell. If the capacity used the table density, each cell would hold a mass that the planet does not have, and it would cool at a wrong rate.
 
-**What it tests.** A mantle of the size of the Earth's starts at 3000 K. A very large conductivity keeps its temperature the same at every depth, to 0.5 K. Its surface radiates as a black body into a black sky, and no other heat flows. The density in the mesh file is 4320 kg/m$^3$ and the density in the tables is 4500 kg/m$^3$, 4.2 % higher. In 450 years the mantle cools to 1500 K. The time to reach each of 10 temperatures must follow the law with the mass of the mesh. The companion test `test_cell_capacity_is_structure_mass_times_temperature` reads the capacity of each cell in the blackbody50 run and compares it with mass times temperature.
+**What it tests.** A mantle of the size of the Earth's starts at 3000 K. A very large conductivity keeps its temperature the same at every depth, to 0.5 K. Its surface radiates as a black body into a black sky. The core has a density of 1 kg/m$^3$, so it gives less than $10^{-4}$ of the heat, and the law leaves it out. The density in the mesh file is 4320 kg/m$^3$ and the density in the tables is 4500 kg/m$^3$, 4.2 % higher. In 450 years the mantle cools to 1500 K. The time to reach each of 10 temperatures must follow the law with the mass of the mesh. The companion test `test_cell_capacity_is_structure_mass_times_temperature` reads the capacity of each cell in the blackbody50 run and compares it with mass times temperature. The test `test_internal_heat_enters_a_cell_with_the_mass_of_the_mesh` checks that radiogenic and tidal heat enter a cell with the same mass.
 
 **How we know the right answer.** The energy balance $M c\,dT/dt = -4\pi R^2\sigma T^4$ has the exact solution
 
@@ -59,6 +59,8 @@ Here $M$ is the mantle mass, $c = 1200$ J/(kg K) the specific heat, $R$ the plan
     - Test id: `tests/test_matprop.py::test_a_column_of_one_temperature_cools_at_the_radiation_law`
     - Command: `make`, then `pytest -o addopts= tests/test_matprop.py::test_a_column_of_one_temperature_cools_at_the_radiation_law` (add `--validation-plots` to write the plot pair)
     - Companion test: `tests/test_matprop.py::test_cell_capacity_is_structure_mass_times_temperature` compares the capacity with mass times temperature to relative 1e-12, and the entropy change of each cell with the heat that flows through its faces to relative 1e-9.
+    - Companion test: `tests/test_energy.py::test_internal_heat_enters_a_cell_with_the_mass_of_the_mesh` compares the heat that a cell stores, less the heat that flows in through its faces, with mass times specific heating to relative 1e-6.
+    - Companion test: `tests/test_mesh.py::test_external_mesh_with_an_unphysical_cell_mass_is_refused` gives a mesh file with a zero, negative or non-finite density, which SPIDER must refuse.
 
 ## Related code
 

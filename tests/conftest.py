@@ -135,12 +135,7 @@ def blackbody_full(cached_spider_run) -> Path:
 
 @pytest.fixture(scope='session')
 def blackbody_solidifying(cached_spider_run) -> Path:
-    """Sixteen-macro-step blackbody50 run, in which the deep mantle solidifies.
-
-    The deepest cells pass the melt fraction 0.4 between 1200 and 1400
-    years, so the rheological transition lies inside the mantle in the
-    outputs from 1400 years on.
-    """
+    """Run blackbody50 to 1600 yr; the deep melt fraction is below 0.4 from 1400 yr on."""
     return cached_spider_run(overrides=('-nstepsmacro', '16'), name='blackbody_solidifying')
 
 

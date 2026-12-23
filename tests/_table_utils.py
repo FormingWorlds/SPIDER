@@ -100,6 +100,7 @@ def write_2d_table(path: Path, xa: np.ndarray, ya: np.ndarray, za: np.ndarray) -
     za : numpy.ndarray, shape (NX, NY)
         Table values in SI units.
     """
+    assert za.shape == (xa.size, ya.size)
     rows = np.stack([np.tile(xa, ya.size), np.repeat(ya, xa.size), za.ravel(order='F')], axis=1)
     header = f'# 5 {xa.size} {ya.size}\n# Pressure, Entropy, Quantity\n# SI units\n#\n# 1.0 1.0 1.0\n'
     with open(path, 'w') as fh:

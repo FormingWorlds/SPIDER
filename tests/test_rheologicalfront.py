@@ -111,25 +111,27 @@ def test_front_rises_from_the_cmb_as_the_mantle_solidifies(blackbody_solidifying
 
     The blackbody50 mantle crystallises from the core-mantle boundary
     upward, so the front depth is non-increasing in time: it stays
-    pinned at the CMB while even the deepest node is above phi_critical
-    (2866950 m at 400 and 800 years) and has risen to 1151308 m by 1600
-    years. The global melt fraction decays monotonically from the fully
+    pinned at the CMB (2866950 m) in the outputs in which even the
+    deepest node is above phi_critical, and has risen to 1151308 m by
+    1600 years. The global melt fraction decays monotonically from the fully
     molten value of one and stays inside [0, 1]; mesh indices are
     integer-valued node counters within the mesh.
     """
-    times = (0, 400, 800, 1600)
-    fronts = [_front_scalars(read_output(blackbody_solidifying, t)) for t in times]
-    depths = [f['depth'] for f in fronts]
-    phis = [f['phi_global'] for f in fronts]
+    docs = [read_output(blackbody_solidifying, t) for t in range(0, 1601, 100)]
+    fronts = [_front_scalars(doc) for doc in docs]
+    depths = np.array([f['depth'] for f in fronts])
+    phis = np.array([f['phi_global'] for f in fronts])
 
-    # Non-increasing depth (front never sinks), strictly shallower once
-    # the front detaches from the CMB by 1600 years.
-    assert depths[3] <= depths[2] <= depths[1] <= depths[0]
-    assert depths[3] < depths[0]
+    # The front stays at the CMB until the deepest cells solidify, then rises.
+    solid = np.array([np.any(data_si(doc, 'phi_s') < PHI_CRITICAL) for doc in docs])
+    assert solid[-1] and not solid[0]
+    np.testing.assert_allclose(depths[~solid], depths[0], rtol=1e-12)
+    assert np.all(depths[solid] < depths[0])
+    assert np.all(np.diff(depths) <= 0)
     # Secular cooling: strictly decreasing global melt fraction from
     # the fully molten edge value of one.
     assert phis[0] == pytest.approx(1.0, abs=1e-12)
-    assert phis[0] > phis[1] > phis[2] > phis[3]
+    assert np.all(np.diff(phis) < 0)
     for phi in phis:
         # abs=1e-12 headroom on the closed upper bound: the mass
         # average of phi_s = 1 everywhere reproduces one to rounding.
