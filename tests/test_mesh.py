@@ -202,6 +202,9 @@ def test_external_linear_density_mesh_replaces_the_aw_profile(
     assert proc.returncode == 0, proc.stderr
     # 1 header line + 50 basic + 49 staggered rows.
     assert len(mesh_file.read_text().splitlines()) == 100
+    rows = np.loadtxt(mesh_file)  # m, Pa, kg/m^3, m/s^2
+    rows[50:, 2] *= 1.01  # the density of the cells lies above the mean of their faces
+    np.savetxt(mesh_file, rows, fmt='%.17e', header='50 49')
 
     outdir = run_spider(
         overrides=(
@@ -218,6 +221,11 @@ def test_external_linear_density_mesh_replaces_the_aw_profile(
     doc = read_output(outdir, 100)
     radius_b = data_si(doc, 'radius_b')  # m
     pressure_b = data_si(doc, 'pressure_b')  # Pa
+
+    # The mass of a cell is its own density in the file times its volume.
+    faces, cells = rows[:50], rows[50:]
+    mass = cells[:, 2] * 4.0 * np.pi * -np.diff(faces[:, 0] ** 3) / 3.0  # kg
+    np.testing.assert_allclose(data_si(doc, 'mass_s'), mass, rtol=1e-9)
 
     # The structural invariants must hold on the external mesh too.
     assert np.all(np.diff(radius_b) < 0)

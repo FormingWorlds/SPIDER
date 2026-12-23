@@ -254,6 +254,8 @@ def test_a_column_of_one_temperature_cools_at_the_radiation_law(
         assert np.ptp(temp) < 0.5
         assert heat_flow[-1] < 1.0e-4 * heat_flow[0]
         np.testing.assert_allclose(data_si(doc, 'rho_s'), RHO_TABLE, rtol=1e-9)
+        density = data_si(doc, 'mass_s') / data_si(doc, 'volume_s')  # kg/m^3
+        np.testing.assert_allclose(density, RHO_STRUCTURE, rtol=1e-9)
         times.append(doc['time_years'])
         T.append(temp[0])
     times, T = np.array(times), np.array(T)
