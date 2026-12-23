@@ -418,8 +418,8 @@ static PetscErrorCode SetMeshMass( const EOS eos, Ctx *E)
     PetscFunctionReturn(0);
 }
 
-/* The mass of a cell divides its heat flow, so it must be positive and finite. The volume must be
-   positive too: a negative density in a cell with swapped faces gives a positive mass. */
+/* The mass of a cell divides its heat flow. The volume is checked too: a negative density in a cell
+   with swapped faces gives a positive mass. */
 static PetscErrorCode CheckMeshCells( Ctx *E )
 {
     PetscErrorCode    ierr;
@@ -431,7 +431,7 @@ static PetscErrorCode CheckMeshCells( Ctx *E )
     ierr = DMDAVecGetArrayRead(E->da_s,E->mesh.mass_s,&arr_m);CHKERRQ(ierr);
     ierr = DMDAVecGetArrayRead(E->da_s,E->mesh.volume_s,&arr_v);CHKERRQ(ierr);
     for(i=ilo; i<ilo+w; ++i){
-        if( PetscIsInfOrNanScalar(arr_m[i]) || arr_m[i] <= 0.0 || arr_v[i] <= 0.0 ){
+        if( PetscIsInfOrNanScalar(arr_m[i]) || PetscIsInfOrNanScalar(arr_v[i]) || arr_m[i] <= 0.0 || arr_v[i] <= 0.0 ){
             SETERRQ3(PETSC_COMM_WORLD,PETSC_ERR_ARG_OUTOFRANGE,"The mass of cell %d is %g and its volume %g, both must be positive and finite",i,(double)arr_m[i],(double)arr_v[i]);
         }
     }
