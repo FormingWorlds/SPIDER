@@ -58,11 +58,15 @@ This description is known as the "Lagrangian description" [^cite-kippenhahn2012]
 
 #### Integral form
 
-[^cite-bower2018] instead solve the integral form:
+Bower et al. (2018)[^cite-bower2018] instead solve the integral form:
 
 $$\int_V \rho T \left( \frac{\partial s}{\partial t} \right)_\xi dV = - \int_A F \cdot n dA + \int_V \rho H dV$$
 
-In a cell of the mesh, $\int \rho\, dV$ is the mass $m$ of the cell. SPIDER takes it from the density of the structure, which is the Adams-Williamson profile or the external mesh file, so the mass does not change during a run. The left side of the cell equation is then $m T\, dS/dt$, and the last term is $m H$ with the same $m$. The density of the lookup tables, which changes with the entropy of the cell, enters only the transport: the fluxes, the kinematic viscosity, which also sets the convection regime, and the melt separation. A mesh file that gives a cell a mass that is not positive and finite stops SPIDER. The check of this mass is in [matprop.c](../Validation/matprop.md#a-column-of-one-temperature-cools-at-the-radiation-law).
+In a cell of the mesh, $\int \rho\, dV$ is the mass $m$ of the cell. The cell equation has this mass in 2 terms: the change of the entropy, $m T\, ds/dt$, and the internal heating, $m H$.
+
+SPIDER takes $m$ from the density of the structure, which is the Adams-Williamson profile or the external mesh file, so the mass does not change during a run. A mesh file that gives a cell a mass that is not positive and finite stops SPIDER.
+
+The lookup tables hold a 2nd density, which changes with the entropy of the cell. It enters only the transport: the heat fluxes, the melt separation, and the kinematic viscosity, which also sets the convection regime. The check of the cell mass is in [matprop.c](../Validation/matprop.md#a-column-of-one-temperature-cools-at-the-radiation-law).
 
 #### Fluxes
 
@@ -110,4 +114,4 @@ Combined with an EOS of the form $p=p(\rho)$, this is an ordinary second order d
 
 [^cite-abe1995]: Yutaka Abe, *Basic equations for evolution of partially molten mantle and core*, The Earth's Central Part: Its Structure and Dynamics, 1995.
 [^cite-kippenhahn2012]: Rudolf Kippenhahn; Alfred Weigert; Achim Weiss, *Stellar Structure and Evolution*, Springer, 2012.
-[^cite-bower2018]: Dan J. Bower; Patrick Sanan; Aaron S. Wolf, *Numerical solution of a non-linear conservation law applicable to the interior dynamics of partially molten planets*, Phys. Earth Planet. Inter., 2018.
+[^cite-bower2018]: D. J. Bower, P. Sanan, A. S. Wolf, *[Numerical solution of a non-linear conservation law applicable to the interior dynamics of partially molten planets](https://doi.org/10.1016/j.pepi.2017.11.004)*, Physics of the Earth and Planetary Interiors, 274, 49-62, 2018. [SciX](https://scixplorer.org/abs/2018PEPI..274...49B/abstract).

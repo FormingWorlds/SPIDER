@@ -2,7 +2,7 @@
 
 ## What this page checks
 
-This page checks 2 things that `matprop.c` computes: the material properties throughout the mantle, and the heat that a cell of the mesh stores.
+This page checks 2 things that `matprop.c` computes: the material properties throughout the mantle, and the factor that turns the heat flow into a cell into a change of its entropy.
 `matprop.c` blends melt and solid properties over the melting interval to determine local viscosity and conductivities. It also sets the capacity of each cell, which is the mass of the cell times its temperature.
 Validation means that we check the blended viscosity against configured end-member values in pure phases, and the cooling of a simple mantle against a law that can be solved by hand.
 If material property blending is wrong, mantle convective heat transport and viscosity structures are wrong. If the capacity is wrong, the mantle cools at a wrong rate.
@@ -36,7 +36,7 @@ The text below details each check, its tolerance, and its test command.
 
 **Why this check exists.** A cell has 2 densities in SPIDER. The mesh has the density of the structure, which gives the mass of the cell. The lookup tables have a density that depends on the entropy of the cell. If the capacity used the table density, each cell would hold a mass that the planet does not have, and it would cool at a wrong rate.
 
-**What it tests.** A mantle of the size of the Earth's starts at 3000 K. A very large conductivity keeps its temperature the same at every depth, to 0.5 K. Its surface radiates as a black body into a black sky. The core has a density of 1 kg/m$^3$, so it gives less than $10^{-4}$ of the heat, and the law leaves it out. The density in the mesh file is 4320 kg/m$^3$ and the density in the tables is 4500 kg/m$^3$, 4.2 % higher. In 450 years the mantle cools to 1500 K. The time to reach each of 10 temperatures must follow the law with the mass of the mesh. The companion test `test_cell_capacity_is_structure_mass_times_temperature` reads the capacity of each cell in the blackbody50 run and compares it with mass times temperature. The test `test_internal_heat_enters_a_cell_with_the_mass_of_the_mesh` checks that radiogenic and tidal heat enter a cell with the same mass.
+**What it tests.** A mantle of the size of the Earth's starts at 3000 K. A very large conductivity keeps its temperature the same at every depth, to 0.5 K. Its surface radiates as a black body into a black sky. The core has a density of 1 kg/m$^3$, so it gives less than $10^{-4}$ of the heat, and the law leaves it out. The density in the mesh file is 4320 kg/m$^3$ and the density in the tables is 4500 kg/m$^3$, 4.2 % higher. In 450 years the mantle cools to about 1500 K. The time to reach each of 10 temperatures must follow the law with the mass of the mesh. The companion test `test_cell_capacity_is_structure_mass_times_temperature` reads the capacity of each cell in the blackbody50 run and compares it with mass times temperature. The test `test_internal_heat_enters_a_cell_with_the_mass_of_the_mesh` checks that radiogenic and tidal heat enter a cell with the same mass.
 
 **How we know the right answer.** The energy balance $M c\,dT/dt = -4\pi R^2\sigma T^4$ has the exact solution
 
@@ -44,18 +44,18 @@ $$t = \frac{M c}{12 \pi R^2 \sigma}\left(T^{-3} - T_0^{-3}\right)$$
 
 Here $M$ is the mantle mass, $c = 1200$ J/(kg K) the specific heat, $R$ the planet radius, $\sigma$ the Stefan-Boltzmann constant and $T_0$ the starting temperature.
 
-**Why it matters.** The time for a magma ocean to freeze is a main result of SPIDER. It scales with the heat that the mantle stores, so an error of the cell mass becomes the same error of this time.
+**Why it matters.** The time for a magma ocean to freeze is a main result of SPIDER, and it depends on the heat that the mantle stores. In this column the cooling time is proportional to the mantle mass, so an error of the mass becomes the same error of the time.
 
 **Known limit.** The column has 1 phase and 1 temperature. The case does not test how convection or melting move the heat between the cells.
 
 ![Temperature against time for a cooling column, with the radiation law](../assets/validation/matprop_cooling_law.svg#only-light){ width="80%" }
 ![Temperature against time for a cooling column, with the radiation law](../assets/validation/matprop_cooling_law_dark.svg#only-dark){ width="80%" }
 
-**How to read the plot.** The upper panel shows the temperature of the mantle against time. The solid line is the law with the mass of the mesh, the red dashed line the law with the mass of the table density (context), and the circles are the 10 outputs of SPIDER. The lower panel shows the time at which SPIDER reaches a temperature, divided by the time of the law. The circles must lie on 1, to 0.005. A capacity with the table density would put them on the red dashed line, at 1.042.
+**How to read the plot.** The upper panel shows the temperature of the mantle in K against the time in years. The circles are the 10 outputs of SPIDER. The solid line is the law with the mass of the mesh, and the red dashed line is the law with the mass of the table density. The lower panel shows the time at which SPIDER reaches a temperature, divided by the time of the law. The circles must lie on 1, to 0.005. A capacity with the table density would put them at 1.042. The measured differences are too small to see.
 
 ??? info "Test details"
     - Reference: Analytical limit: the solution of the radiation law above.
-    - Tolerance: 0.5 % of the time to each of the 10 temperatures. The measured difference is at most 0.0064 %.
+    - Tolerance: 0.5 % of the time to each of the 10 temperatures. The measured difference is at most 0.0064 %. The law with the table density must miss each time by more than 3 %.
     - Test id: `tests/test_matprop.py::test_a_column_of_one_temperature_cools_at_the_radiation_law`
     - Command: `make`, then `pytest -o addopts= tests/test_matprop.py::test_a_column_of_one_temperature_cools_at_the_radiation_law` (add `--validation-plots` to write the plot pair)
     - Companion test: `tests/test_matprop.py::test_cell_capacity_is_structure_mass_times_temperature` compares the capacity with mass times temperature to relative 1e-12, and the entropy change of each cell with the heat that flows through its faces to relative 1e-9.
