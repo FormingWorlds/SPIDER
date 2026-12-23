@@ -4,9 +4,11 @@ Invariants exercised: recovery of the configured viscosity end members
 in the fully molten and fully solid limits of the rheological blend,
 positivity of density, heat capacity, thermal expansivity, and
 viscosity at every node, constancy of the blended conductivity when
-both phases share one value, and monotonicity of the viscosity across
-the rheological transition in a part-solidified mantle. See
-docs/How-to/build_tests.md for the tier system.
+both phases share one value, monotonicity of the viscosity across the
+rheological transition in a part-solidified mantle, and a cell capacity
+that holds the mass of the structure, also when the density of the
+lookup tables differs from it. See docs/How-to/build_tests.md for the
+tier system.
 """
 
 from __future__ import annotations
@@ -15,12 +17,21 @@ import numpy as np
 import pytest
 
 from tests._json_utils import data_si, read_output
+from tests._plot_utils import shown
+from tests._table_utils import write_2d_table
 
 pytestmark = [pytest.mark.smoke, pytest.mark.timeout(120)]
 
 # Viscosity end members configured in tests/opts/blackbody50.opts.
 MELT_LOG10_VISC = 2.0  # log10(Pa s)
 SOLID_LOG10_VISC = 21.0  # log10(Pa s)
+
+# A column of one temperature under a black surface and a black sky.
+STEFAN_BOLTZMANN = 5.670367e-08  # W/m^2/K^4, the value of constants.c
+SECONDS_PER_YEAR = 31557600.0
+CP, T_START, S_START = 1200.0, 3000.0, 3000.0  # J/kg/K, K, J/kg/K
+RHO_TABLE, RHO_STRUCTURE = 4500.0, 4320.0  # kg/m^3, 4 % apart
+R_CORE, R_SURFACE = 3.480e6, 6.371e6  # m
 
 
 @pytest.mark.physics_invariant
@@ -165,3 +176,119 @@ def test_viscosity_rises_monotonically_across_rheological_transition(blackbody_f
     # Discrimination: the traversal spans > 3 decades (observed 10.2),
     # so a frozen or phase-swapped blend cannot pass.
     assert log10_visc[-1] - log10_visc[0] > 3.0
+
+
+@pytest.mark.physics_invariant
+def test_cell_capacity_is_structure_mass_times_temperature(blackbody_short):
+    """Each cell cools as T dS with the mass that the mesh gives it.
+
+    The capacity of a cell must hold the shell mass of the structure,
+    which is constant, and not the density that the lookup tables give
+    at the entropy of the moment. The heat that leaves a cell through
+    its 2 faces then equals mass times T dS/dt.
+    """
+    doc = read_output(blackbody_short, 200)
+    mass, temp = data_si(doc, 'mass_s'), data_si(doc, 'temp_s')  # kg, K
+    np.testing.assert_allclose(data_si(doc, 'capacitance_s'), mass * temp, rtol=1e-12)
+    # Heat flow in minus heat flow out, W; this run has no heat source.
+    gain = np.diff(data_si(doc, 'Etot_b'))
+    np.testing.assert_allclose(mass * temp * data_si(doc, 'dSdt_s'), gain, rtol=1e-9)
+    # The density of the tables would give another mass.
+    table = data_si(doc, 'rho_s') * data_si(doc, 'volume_s')
+    assert np.max(np.abs(table / mass - 1.0)) > 0.01
+
+
+def _write_column(folder):
+    """Tables of one constant heat capacity and density, and a mesh of another density.
+
+    Returns the command-line options that make SPIDER read them.
+    """
+    P, S = np.linspace(0.0, 2.0e11, 5), np.linspace(100.0, 3600.0, 701)
+    columns = {
+        'temp': T_START * np.exp((S - S_START) / CP),
+        'rho': np.full(S.size, RHO_TABLE),
+        'cp': np.full(S.size, CP),
+        'alpha': np.zeros(S.size),
+        'dTdPs': np.zeros(S.size),
+    }
+    options = ['-phase_names', 'melt', '-melt_cond', '5.0e13']
+    for name, values in columns.items():
+        path = folder / f'{name}.dat'
+        write_2d_table(path, P, S, np.tile(values, (P.size, 1)))
+        options += [f'-melt_{name}_filename', path]
+    faces = np.linspace(R_SURFACE, R_CORE, 20)
+    lines = [f'# {faces.size} {faces.size - 1}']
+    for r in (*faces, *(0.5 * (faces[1:] + faces[:-1]))):
+        pressure = RHO_STRUCTURE * 10.0 * (R_SURFACE - r)
+        lines.append(f'{r:.17e} {pressure:.17e} {RHO_STRUCTURE:.17e} -10.0')
+    (folder / 'mesh.dat').write_text('\n'.join(lines) + '\n')
+    options += ['-MESH_SOURCE', 1, '-mesh_external_filename', folder / 'mesh.dat']
+    options += ['-n', faces.size, '-coresize', R_CORE / R_SURFACE]
+    options += ['-ic_adiabat_entropy', S_START, '-ic_dsdr', 0.0, '-teqm', 0.0]
+    for switch in ('CONVECTION', 'MIXING', 'SEPARATION', 'PARAM_UTBL'):
+        options += [f'-{switch}', 0]
+    # The core cools with the mantle; at this density it holds 3e-5 of the heat.
+    return options + ['-rho_core', 1.0]
+
+
+def _cooling_time(T, density):
+    """Time [yr] at which ``M c dT/dt = -4 pi R^2 sigma T^4`` reaches ``T`` [K] from T_START."""
+    mass = density * (R_SURFACE**3 - R_CORE**3) / 3.0  # over 4 pi
+    time = mass * CP * (T**-3 - T_START**-3) / (3.0 * R_SURFACE**2 * STEFAN_BOLTZMANN)
+    return time / SECONDS_PER_YEAR
+
+
+@pytest.mark.physics_invariant
+@pytest.mark.reference_pinned
+def test_a_column_of_one_temperature_cools_at_the_radiation_law(
+    run_spider, tmp_path, validation_plot
+):
+    """A well-mixed column with the mass of the structure cools as a grey body.
+
+    Analytical anchor: conduction holds the column at one temperature, no
+    heat enters from the core, and the surface radiates to a black sky,
+    so the time to a temperature follows from the integral of the
+    radiation law. The tables hold a density 4.2 % above that of the
+    mesh; a capacity with that density cools 4.2 % too slowly.
+    """
+    outdir = run_spider(
+        overrides=(*_write_column(tmp_path), '-nstepsmacro', '10', '-dtmacro', '45'),
+        name='one_temperature',
+    )
+    times = np.arange(45, 451, 45)
+    T = []
+    for t in times:
+        temp = data_si(read_output(outdir, t), 'temp_s')  # K
+        assert np.ptp(temp) < 0.5
+        T.append(temp[0])
+    T = np.array(T)
+    # The column must cool far enough to make the T^4 law visible.
+    assert np.all(np.diff(T) < 0) and T[-1] < 0.6 * T_START
+    np.testing.assert_allclose(times, _cooling_time(T, RHO_STRUCTURE), rtol=5.0e-3)
+    assert np.all(np.abs(times / _cooling_time(T, RHO_TABLE) - 1.0) > 0.03)
+
+    def figure():
+        import matplotlib.pyplot as plt
+
+        fine = np.linspace(T_START, T[-1], 60)
+        fig, (top, low) = plt.subplots(
+            2, 1, figsize=(6, 5), sharex=True, height_ratios=(2, 1), layout='constrained'
+        )
+        for name, density, style in (
+            ('structure', RHO_STRUCTURE, 'C0-'),
+            ('table', RHO_TABLE, 'C1--'),
+        ):
+            law = _cooling_time(fine, density)
+            top.plot(law, fine, style, label=f'Radiation law, {name} mass')
+            low.plot(law[1:], law[1:] / _cooling_time(fine[1:], RHO_STRUCTURE), style)
+        top.plot(times, shown(T), 'o', zorder=3, label='SPIDER')
+        low.plot(times, shown(times / _cooling_time(T, RHO_STRUCTURE)), 'o', zorder=3)
+        top.set_ylabel('Temperature [K]')
+        low.set_ylabel('Time /\nlaw time')
+        low.set_xlabel('Time [yr]')
+        low.set_xlim(0.0, 480.0)
+        low.set_ylim(0.99, 1.05)
+        fig.legend(loc='outside lower center', ncols=3, fontsize=8)
+        return fig
+
+    validation_plot(figure, 'matprop_cooling_law')

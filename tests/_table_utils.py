@@ -84,3 +84,24 @@ def read_1d_table(path: Path) -> tuple[np.ndarray, np.ndarray]:
     sx, sy = (float(v) for v in lines[head - 1].lstrip('#').split())
     rows = np.array([[float(v) for v in line.split()] for line in lines[head : head + nx]])
     return rows[:, 0] * sx, rows[:, 1] * sy
+
+
+def write_2d_table(path: Path, xa: np.ndarray, ya: np.ndarray, za: np.ndarray) -> None:
+    """Write a SPIDER 2-D lookup table in SI units.
+
+    Parameters
+    ----------
+    path : Path
+        Output file.
+    xa : numpy.ndarray, shape (NX,)
+        x nodes (pressure) [Pa].
+    ya : numpy.ndarray, shape (NY,)
+        y nodes (entropy) [J/kg/K].
+    za : numpy.ndarray, shape (NX, NY)
+        Table values in SI units.
+    """
+    rows = np.stack([np.tile(xa, ya.size), np.repeat(ya, xa.size), za.ravel(order='F')], axis=1)
+    header = f'# 5 {xa.size} {ya.size}\n# Pressure, Entropy, Quantity\n# SI units\n#\n# 1.0 1.0 1.0\n'
+    with open(path, 'w') as fh:
+        fh.write(header)
+        np.savetxt(fh, rows, fmt='%.17e')
