@@ -235,3 +235,26 @@ def test_external_linear_density_mesh_replaces_the_aw_profile(
     pressure_aw = data_si(read_output(blackbody_short, 0), 'pressure_b')
     rel_diff = np.abs(pressure_b[1:] - pressure_aw[1:]) / pressure_aw[1:]
     assert rel_diff.max() > 0.05
+
+
+@pytest.mark.physics_invariant
+@pytest.mark.parametrize('density', [0.0, -4500.0, float('nan'), float('inf')])
+def test_external_mesh_with_an_unphysical_cell_mass_is_refused(run_spider, tmp_path, density):
+    """The mass of a cell divides its heat flow, so SPIDER stops when it is not positive.
+
+    A negative mass would let a cell gain entropy while it loses heat.
+    """
+    mesh_file = tmp_path / 'mesh.dat'
+    script = REPO_ROOT / 'tests' / 'generate_super_earth_mesh.py'
+    size = ('-radius', '6371000.0', '-coresize', '0.55')
+    subprocess.run([sys.executable, script, '-n', '50', *size, '-o', mesh_file], check=True)
+    options = ('-MESH_SOURCE', 1, '-mesh_external_filename', mesh_file, '-nstepsmacro', 0)
+    run_spider(overrides=options, name='valid_mesh')
+
+    lines = mesh_file.read_text().splitlines()
+    row = lines[1 + 50 + 8].split()  # header, 50 cell faces, then cell 8
+    row[2] = str(density)  # kg/m^3
+    lines[1 + 50 + 8] = ' '.join(row)
+    mesh_file.write_text('\n'.join(lines) + '\n')
+    with pytest.raises(RuntimeError, match='mass of cell 8'):
+        run_spider(overrides=options, name='invalid_mesh')
