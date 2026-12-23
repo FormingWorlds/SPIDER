@@ -62,6 +62,8 @@ This description is known as the "Lagrangian description" [^cite-KWW12] because 
 
 $$\int_V \rho T \left( \frac{\partial s}{\partial t} \right)_\xi dV = - \int_A F \cdot n dA + \int_V \rho H dV$$
 
+In a cell of the mesh, $\int \rho\, dV$ is the mass $m$ of the cell. SPIDER takes it from the density of the structure, which is the Adams-Williamson profile or the external mesh file, so the mass does not change during a run. The left side of the cell equation is then $m T\, dS/dt$, and the last term is $m H$ with the same $m$. The density of the lookup tables, which changes with the entropy of the cell, enters only the fluxes and the melt separation. The check of this mass is in [matprop.c](../Validation/matprop.md#a-column-of-one-temperature-cools-at-the-radiation-law).
+
 #### Fluxes
 
 Heat flux becomes:

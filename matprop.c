@@ -20,8 +20,8 @@ PetscErrorCode set_capacitance_staggered( Ctx *E )
     PetscFunctionBeginUser;
 
     ierr = set_matprop_staggered( E ); CHKERRQ(ierr);
-    ierr = VecPointwiseMult(S->capacitance_s,S->temp_s,S->rho_s); CHKERRQ(ierr);
-    ierr = VecPointwiseMult(S->capacitance_s,S->capacitance_s,M->volume_s); CHKERRQ(ierr);
+    /* the mass of a cell comes from the structure, not from the density of the EOS tables */
+    ierr = VecPointwiseMult(S->capacitance_s,S->temp_s,M->mass_s); CHKERRQ(ierr);
 
     PetscFunctionReturn(0);
 }

@@ -147,15 +147,15 @@ def test_material_properties_positive_and_conductivity_constant(blackbody_full):
 
 
 @pytest.mark.physics_invariant
-def test_viscosity_rises_monotonically_across_rheological_transition(blackbody_full):
+def test_viscosity_rises_monotonically_across_rheological_transition(blackbody_solidifying):
     """Viscosity grows monotonically as the melt fraction falls with depth.
 
-    In the part-solidified 1200-year state the melt fraction decreases
-    strictly from the surface (phi = 0.76) to the CMB (phi = 0.39),
+    In the part-solidified 1400-year state the melt fraction decreases
+    strictly from the surface (phi = 0.73) to the CMB (phi = 0.36),
     crossing the configured transition midpoint phi_critical = 0.4, so
     the node sequence sweeps the steep flank of the rheological step.
     """
-    doc = read_output(blackbody_full, 1200)
+    doc = read_output(blackbody_solidifying, 1400)
     phi_b = data_si(doc, 'phi_b')
     visc_b = data_si(doc, 'visc_b')  # Pa s
     log10_visc = np.log10(visc_b)
@@ -169,11 +169,11 @@ def test_viscosity_rises_monotonically_across_rheological_transition(blackbody_f
 
     # phi falls strictly with depth in this state (surface first), and
     # log10(visc) rises strictly with it; the smallest observed step is
-    # 0.08 decades, so strict inequality holds with real margin rather
+    # 0.10 decades, so strict inequality holds with real margin rather
     # than numerical wiggle.
     assert np.all(np.diff(phi_b) < 0)
     assert np.all(np.diff(log10_visc) > 0)
-    # Discrimination: the traversal spans > 3 decades (observed 10.2),
+    # Discrimination: the traversal spans > 3 decades (observed 11.6),
     # so a frozen or phase-swapped blend cannot pass.
     assert log10_visc[-1] - log10_visc[0] > 3.0
 

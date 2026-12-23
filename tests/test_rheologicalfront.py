@@ -1,7 +1,8 @@
 """Tests for rheologicalfront.c (rheological front location and tracking).
 
-Driven through the cached 12-macro-step blackbody50 run (blackbody_full),
-which forms a detached front by 1200 years. Invariants exercised:
+Driven through the cached blackbody50 runs of 12 macro steps, in which the
+front is still at the CMB, and of 16 macro steps, which forms a detached
+front by 1400 years. Invariants exercised:
 self-consistency between the reported front location and the melt
 fraction profile in the same output, the front rising from the
 core-mantle boundary as the mantle solidifies bottom-up, monotone decay
@@ -37,7 +38,7 @@ def _front_scalars(doc: dict) -> dict:
 @pytest.mark.physics_invariant
 @pytest.mark.reference_pinned
 def test_front_location_is_consistent_with_melt_fraction_profile(
-    blackbody_full, validation_plot
+    blackbody_solidifying, validation_plot
 ):
     """The reported front sits where phi_s crosses phi_critical.
 
@@ -48,7 +49,7 @@ def test_front_location_is_consistent_with_melt_fraction_profile(
     read off the basic-node arrays at that index, with depth measured
     from the planetary surface.
     """
-    doc = read_output(blackbody_full, 1200)
+    doc = read_output(blackbody_solidifying, 1600)
     phi_s = data_si(doc, 'phi_s')  # dimensionless, surface first
     radius_b = data_si(doc, 'radius_b')  # m, surface first
     pressure_b = data_si(doc, 'pressure_b')  # Pa, surface first
@@ -105,23 +106,24 @@ def test_front_location_is_consistent_with_melt_fraction_profile(
 
 
 @pytest.mark.physics_invariant
-def test_front_rises_from_the_cmb_as_the_mantle_solidifies(blackbody_full):
+def test_front_rises_from_the_cmb_as_the_mantle_solidifies(blackbody_solidifying):
     """Bottom-up solidification moves the front toward the surface.
 
     The blackbody50 mantle crystallises from the core-mantle boundary
     upward, so the front depth is non-increasing in time: it stays
     pinned at the CMB while even the deepest node is above phi_critical
-    (2866950 m at 400 and 800 years) and has risen to 2668370 m by 1200
+    (2866950 m at 400 and 800 years) and has risen to 1151308 m by 1600
     years. The global melt fraction decays monotonically from the fully
     molten value of one and stays inside [0, 1]; mesh indices are
     integer-valued node counters within the mesh.
     """
-    fronts = [_front_scalars(read_output(blackbody_full, t)) for t in (0, 400, 800, 1200)]
+    times = (0, 400, 800, 1600)
+    fronts = [_front_scalars(read_output(blackbody_solidifying, t)) for t in times]
     depths = [f['depth'] for f in fronts]
     phis = [f['phi_global'] for f in fronts]
 
     # Non-increasing depth (front never sinks), strictly shallower once
-    # the front detaches from the CMB by 1200 years.
+    # the front detaches from the CMB by 1600 years.
     assert depths[3] <= depths[2] <= depths[1] <= depths[0]
     assert depths[3] < depths[0]
     # Secular cooling: strictly decreasing global melt fraction from

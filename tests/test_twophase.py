@@ -63,7 +63,7 @@ def test_solidification_proceeds_monotonically_under_cooling(blackbody_full):
     assert all(a <= b for a, b in zip(m_sol, m_sol[1:]))
     # Closed system: the mantle mass does not drift.
     assert m_man[0] == pytest.approx(m_man[-1], rel=1e-12)
-    # By 1200 yr roughly half the mantle has solidified in this
+    # By 1200 yr about 40 % of the mantle has solidified in this
     # configuration; the run must have left the trivial all-molten state
     # for the monotonicity checks above to discriminate anything.
     assert m_sol[-1] > 0.25 * m_man[-1]
@@ -80,7 +80,7 @@ def test_global_melt_fraction_is_the_mass_weighted_profile_mean(
     rheological front is defined by the same mass integrals that set
     mass_liquid, so it must equal Mliq/Mmantle and the mass-weighted
     mean of the staggered-node melt fraction. t = 1200 yr probes the
-    part-solidified state (phi about 0.51) where a volume weighting or
+    part-solidified state (phi about 0.58) where a volume weighting or
     an unweighted mean would differ well beyond the tolerance.
     """
     doc = read_output(blackbody_full, 1200)
