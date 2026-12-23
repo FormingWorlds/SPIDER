@@ -152,7 +152,7 @@ PetscErrorCode SetupCtx(Ctx* ctx)
   ierr = DMCreateLocalVector(ctx->da_b,&ctx->work_local_b);CHKERRQ(ierr);
 
   /* Populate vectors (initial condition is set in main.c) */
-  set_mesh(ctx);
+  ierr = set_mesh(ctx);CHKERRQ(ierr);
 
   ierr = initialise_atmosphere( &ctx->atmosphere, ctx->parameters->atmosphere_parameters, ctx->parameters->scaling_constants );CHKERRQ(ierr);
 

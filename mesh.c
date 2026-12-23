@@ -9,6 +9,7 @@ static PetscErrorCode SetMeshPressureGradientFromRadius( EOS, DM, Vec, Vec );
 static PetscErrorCode SetMeshSphericalArea( DM, Vec, Vec );
 static PetscErrorCode SetMeshSphericalVolume( Ctx *, Vec, Vec );
 static PetscErrorCode SetMeshMass( EOS, Ctx * );
+static PetscErrorCode CheckMeshMass( Ctx * );
 static PetscErrorCode GetRadiusFromMassCoordinate( Ctx * );
 static PetscErrorCode RadiusIsMassCoordinate( Ctx * );
 
@@ -42,6 +43,8 @@ PetscErrorCode set_mesh( Ctx *E)
         ierr = SetMeshPressureGradientFromRadius( P->eos_mesh, da_s, M->radius_s, M->dPdr_s  );CHKERRQ(ierr);
         ierr = SetMeshMass( P->eos_mesh, E );CHKERRQ(ierr);
     }
+
+    ierr = CheckMeshMass( E );CHKERRQ(ierr);
 
     /* geometry terms without 4*pi prefactor */
     ierr = SetMeshSphericalArea( da_b, M->radius_b, M->area_b);CHKERRQ(ierr);
@@ -412,6 +415,26 @@ static PetscErrorCode SetMeshMass( const EOS eos, Ctx *E)
 
     ierr = DMDAVecRestoreArrayRead(E->da_b,M->radius_b,&arr_r);CHKERRQ(ierr);
     ierr = DMDAVecRestoreArrayRead(E->da_s,M->mass_s,&arr_m);CHKERRQ(ierr);
+
+    PetscFunctionReturn(0);
+}
+
+/* The mass of a cell divides its heat flow, so it must be positive and finite */
+static PetscErrorCode CheckMeshMass( Ctx *E )
+{
+    PetscErrorCode    ierr;
+    const PetscScalar *arr_m;
+    PetscInt          i,ilo,w;
+
+    PetscFunctionBeginUser;
+    ierr = DMDAGetCorners(E->da_s,&ilo,0,0,&w,0,0);CHKERRQ(ierr);
+    ierr = DMDAVecGetArrayRead(E->da_s,E->mesh.mass_s,&arr_m);CHKERRQ(ierr);
+    for(i=ilo; i<ilo+w; ++i){
+        if( PetscIsInfOrNanScalar(arr_m[i]) || arr_m[i] <= 0.0 ){
+            SETERRQ2(PETSC_COMM_WORLD,PETSC_ERR_ARG_OUTOFRANGE,"The mass of cell %d is %g, it must be positive and finite",i,(double)arr_m[i]);
+        }
+    }
+    ierr = DMDAVecRestoreArrayRead(E->da_s,E->mesh.mass_s,&arr_m);CHKERRQ(ierr);
 
     PetscFunctionReturn(0);
 }
