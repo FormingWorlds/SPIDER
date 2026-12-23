@@ -123,10 +123,10 @@ def test_front_rises_from_the_cmb_as_the_mantle_solidifies(blackbody_solidifying
     phis = np.array([f['phi_global'] for f in fronts])
 
     # The front stays at the CMB until the deepest cells solidify, then rises.
-    solid = np.array([np.any(data_si(doc, 'phi_s') < PHI_CRITICAL) for doc in docs])
-    assert solid[-1] and not solid[0]
-    np.testing.assert_allclose(depths[~solid], depths[0], rtol=1e-12)
-    assert np.all(depths[solid] < depths[0])
+    any_below = np.array([np.any(data_si(doc, 'phi_s') < PHI_CRITICAL) for doc in docs])
+    assert any_below[-1] and not any_below[0]
+    np.testing.assert_allclose(depths[~any_below], depths[0], rtol=1e-12)
+    assert np.all(depths[any_below] < depths[0])
     assert np.all(np.diff(depths) <= 0)
     # Secular cooling: strictly decreasing global melt fraction from
     # the fully molten edge value of one.
@@ -136,9 +136,13 @@ def test_front_rises_from_the_cmb_as_the_mantle_solidifies(blackbody_solidifying
         # abs=1e-12 headroom on the closed upper bound: the mass
         # average of phi_s = 1 everywhere reproduces one to rounding.
         assert 0.0 <= phi <= 1.0 + 1e-12
-    for f in fronts:
-        assert float(f['mesh_index']).is_integer()
-        assert 0 <= f['mesh_index'] <= N_BASIC
+    # The front is the face above the first cell below phi_critical, or the CMB.
+    for doc, front in zip(docs, fronts):
+        below = np.flatnonzero(data_si(doc, 'phi_s')[1:] < PHI_CRITICAL) + 1
+        index = below[0] if below.size else N_BASIC - 1
+        radius_b = data_si(doc, 'radius_b')  # m
+        assert front['mesh_index'] == index
+        assert front['depth'] == pytest.approx(radius_b[0] - radius_b[index], rel=1e-9)
 
 
 @pytest.mark.physics_invariant

@@ -172,6 +172,7 @@ def test_mesh_orderings_interleave_and_shell_masses_close(blackbody_short):
     assert 1e24 < mantle_mass < 1e25  # kg
 
 
+@pytest.mark.physics_invariant
 def test_external_linear_density_mesh_replaces_the_aw_profile(
     blackbody_short, run_spider, tmp_path
 ):
@@ -203,7 +204,8 @@ def test_external_linear_density_mesh_replaces_the_aw_profile(
     # 1 header line + 50 basic + 49 staggered rows.
     assert len(mesh_file.read_text().splitlines()) == 100
     rows = np.loadtxt(mesh_file)  # m, Pa, kg/m^3, m/s^2
-    rows[50:, 2] *= 1.01  # the density of the cells lies above the mean of their faces
+    faces, cells = rows[:50], rows[50:]
+    cells[:, 2] *= 1.01  # the density of the cells lies above the mean of their faces
     np.savetxt(mesh_file, rows, fmt='%.17e', header='50 49')
 
     outdir = run_spider(
@@ -222,8 +224,6 @@ def test_external_linear_density_mesh_replaces_the_aw_profile(
     radius_b = data_si(doc, 'radius_b')  # m
     pressure_b = data_si(doc, 'pressure_b')  # Pa
 
-    # The mass of a cell is its own density in the file times its volume.
-    faces, cells = rows[:50], rows[50:]
     mass = cells[:, 2] * 4.0 * np.pi * -np.diff(faces[:, 0] ** 3) / 3.0  # kg
     np.testing.assert_allclose(data_si(doc, 'mass_s'), mass, rtol=1e-9)
 
@@ -246,11 +246,19 @@ def test_external_linear_density_mesh_replaces_the_aw_profile(
 
 
 @pytest.mark.physics_invariant
-@pytest.mark.parametrize('density', [0.0, -4500.0, float('nan'), float('inf')])
-def test_external_mesh_with_an_unphysical_cell_mass_is_refused(run_spider, tmp_path, density):
+@pytest.mark.parametrize(
+    ('density', 'inside_out'),
+    [(0.0, False), (-4500.0, False), ('nan', False), ('inf', False), (-4500.0, True)],
+)
+def test_external_mesh_with_an_unphysical_cell_is_refused(
+    run_spider, tmp_path, density, inside_out
+):
     """The mass of a cell divides its heat flow, so SPIDER stops when it is not positive.
 
-    A negative mass would let a cell gain entropy while it loses heat.
+    A negative mass would let a cell gain entropy while it loses heat. A
+    negative density in a cell with swapped faces gives a positive mass,
+    so the volume must be positive too. The exit code 63 is the PETSc
+    error of an argument out of range, not a crash.
     """
     mesh_file = tmp_path / 'mesh.dat'
     script = REPO_ROOT / 'tests' / 'generate_super_earth_mesh.py'
@@ -259,10 +267,17 @@ def test_external_mesh_with_an_unphysical_cell_mass_is_refused(run_spider, tmp_p
     options = ('-MESH_SOURCE', 1, '-mesh_external_filename', mesh_file, '-nstepsmacro', 0)
     run_spider(overrides=options, name='valid_mesh')
 
-    lines = mesh_file.read_text().splitlines()
-    row = lines[1 + 50 + 8].split()  # header, 50 cell faces, then cell 8
-    row[2] = str(density)  # kg/m^3
-    lines[1 + 50 + 8] = ' '.join(row)
-    mesh_file.write_text('\n'.join(lines) + '\n')
-    with pytest.raises(RuntimeError, match='mass of cell 8'):
+    rows = np.loadtxt(mesh_file, dtype=str)
+    rows[50 + 8, 2] = str(density)  # kg/m^3, cell 8 after 50 cell faces
+    if inside_out:
+        rows[[8, 9], 0] = rows[[9, 8], 0]
+    np.savetxt(mesh_file, rows, fmt='%s', header='50 49')
+    with pytest.raises(RuntimeError, match=r'(?s)exited with code 63 .*mass of cell 8'):
         run_spider(overrides=options, name='invalid_mesh')
+
+
+def test_a_planet_without_a_mantle_is_refused(run_spider):
+    """The Adams-Williamson mesh has the same check: a core as large as the planet stops."""
+    options = ('-coresize', 1, '-MASS_COORDINATES', 0, '-nstepsmacro', 0)
+    with pytest.raises(RuntimeError, match=r'(?s)exited with code 63 .*mass of cell 0'):
+        run_spider(overrides=options, name='no_mantle')

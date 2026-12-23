@@ -219,7 +219,7 @@ def _write_column(folder):
     options += ['-ic_adiabat_entropy', S_START, '-ic_dsdr', 0.0, '-teqm', 0.0]
     for switch in ('CONVECTION', 'MIXING', 'SEPARATION', 'PARAM_UTBL'):
         options += [f'-{switch}', 0]
-    # The core cools with the mantle; at this density it holds 4e-5 of the heat.
+    # At 1 kg/m^3 the core gives less than 1e-4 of the surface power, which the test checks.
     return options + ['-rho_core', 1.0]
 
 
@@ -252,7 +252,7 @@ def test_a_column_of_one_temperature_cools_at_the_radiation_law(
         doc = read_output(outdir, t)
         temp, heat_flow = data_si(doc, 'temp_s'), data_si(doc, 'Etot_b')  # K, W
         assert np.ptp(temp) < 0.5
-        assert heat_flow[-1] < 1.0e-4 * heat_flow[0]
+        assert 0.0 < heat_flow[-1] < 1.0e-4 * heat_flow[0]
         np.testing.assert_allclose(data_si(doc, 'rho_s'), RHO_TABLE, rtol=1e-9)
         density = data_si(doc, 'mass_s') / data_si(doc, 'volume_s')  # kg/m^3
         np.testing.assert_allclose(density, RHO_STRUCTURE, rtol=1e-9)
