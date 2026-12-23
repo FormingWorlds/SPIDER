@@ -123,7 +123,9 @@ def test_front_rises_from_the_cmb_as_the_mantle_solidifies(blackbody_solidifying
     phis = np.array([f['phi_global'] for f in fronts])
 
     # The front stays at the CMB until the deepest cells solidify, then rises.
-    any_below = np.array([np.any(data_si(doc, 'phi_s') < PHI_CRITICAL) for doc in docs])
+    # The detector skips the surface cell.
+    below = [np.flatnonzero(data_si(doc, 'phi_s')[1:] < PHI_CRITICAL) + 1 for doc in docs]
+    any_below = np.array([cells.size > 0 for cells in below])
     assert any_below[-1] and not any_below[0]
     np.testing.assert_allclose(depths[~any_below], depths[0], rtol=1e-12)
     assert np.all(depths[any_below] < depths[0])
@@ -137,12 +139,25 @@ def test_front_rises_from_the_cmb_as_the_mantle_solidifies(blackbody_solidifying
         # average of phi_s = 1 everywhere reproduces one to rounding.
         assert 0.0 <= phi <= 1.0 + 1e-12
     # The front is the face above the first cell below phi_critical, or the CMB.
-    for doc, front in zip(docs, fronts):
-        below = np.flatnonzero(data_si(doc, 'phi_s')[1:] < PHI_CRITICAL) + 1
-        index = below[0] if below.size else N_BASIC - 1
+    for doc, front, cells in zip(docs, fronts, below):
+        index = cells[0] if cells.size else N_BASIC - 1
         radius_b = data_si(doc, 'radius_b')  # m
         assert front['mesh_index'] == index
         assert front['depth'] == pytest.approx(radius_b[0] - radius_b[index], rel=1e-9)
+
+
+@pytest.mark.physics_invariant
+def test_the_front_of_a_solid_mantle_is_below_the_surface_cell(run_spider):
+    """The detector skips the surface cell, so a mantle that starts solid has its front one
+    cell below the surface."""
+    outdir = run_spider(
+        overrides=('-ic_adiabat_entropy', 1200, '-nstepsmacro', 0), name='solid_start'
+    )
+    doc = read_output(outdir, 0)
+    front, radius_b = _front_scalars(doc), data_si(doc, 'radius_b')
+    assert np.all(data_si(doc, 'phi_s') < PHI_CRITICAL)
+    assert front['mesh_index'] == 1
+    assert front['depth'] == pytest.approx(radius_b[0] - radius_b[1], rel=1e-9)
 
 
 @pytest.mark.physics_invariant

@@ -344,23 +344,22 @@ def test_prescribed_tidal_heating_is_uniform_and_steady(heating_run):
     assert ht_200[0] == pytest.approx(ht_0[0], rel=1e-12)
 
 
-def _assert_cells_receive_their_heating(doc):
-    """Internal heating supplies m H watts per cell, where m is the cell mass of the mesh."""
-    mass = data_si(doc, 'mass_s')  # kg
-    heating = data_si(doc, 'Hradio_s') + data_si(doc, 'Htidal_s')  # W/kg
-    storage_rate = mass * data_si(doc, 'temp_s') * data_si(doc, 'dSdt_s')  # W
-    source = storage_rate - np.diff(data_si(doc, 'Etot_b'))  # W
-    np.testing.assert_allclose(source, mass * heating, rtol=1e-6)
+def _heat_source(doc):
+    """Heat [W] that each cell of an output stores beyond what its two faces bring in."""
+    storage_rate = data_si(doc, 'mass_s') * data_si(doc, 'temp_s') * data_si(doc, 'dSdt_s')
+    return storage_rate - np.diff(data_si(doc, 'Etot_b'))
 
 
 @pytest.mark.physics_invariant
 def test_internal_heat_enters_a_cell_with_the_mass_of_the_mesh(heating_run):
     """The heat budget of a cell closes with the mass of the mesh, not with the table density."""
     doc = read_output(heating_run, 200)
-    _assert_cells_receive_their_heating(doc)
+    mass = data_si(doc, 'mass_s')  # kg
+    heating = data_si(doc, 'Hradio_s') + data_si(doc, 'Htidal_s')  # W/kg
+    np.testing.assert_allclose(_heat_source(doc), mass * heating, rtol=1e-6)
     table_mass = data_si(doc, 'rho_s') * data_si(doc, 'volume_s')  # kg
     # The mass from the density of the tables lies outside the tolerance.
-    assert np.max(np.abs(table_mass / data_si(doc, 'mass_s') - 1.0)) > 0.01
+    assert np.max(np.abs(table_mass / mass - 1.0)) > 0.01
 
 
 @pytest.mark.physics_invariant
@@ -402,8 +401,9 @@ def test_tidal_heating_profile_from_file_is_recovered(blackbody_short, run_spide
     assert ht[0] == pytest.approx(1.0e-8, rel=1e-10)
     assert ht[-1] == pytest.approx(5.0e-8, rel=1e-10)
     assert np.all(np.diff(ht) > 0)
-    # Each cell receives its own value of the ramp.
-    _assert_cells_receive_their_heating(read_output(outdir, 100))
+    doc = read_output(outdir, 100)
+    expected = data_si(doc, 'mass_s') * (data_si(doc, 'Hradio_s') + ramp)  # W
+    np.testing.assert_allclose(_heat_source(doc), expected, rtol=1e-6)
 
     # Error contract: the reader checks the header's row count against
     # the staggered mesh and refuses a profile of the wrong length.

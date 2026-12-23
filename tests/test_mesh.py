@@ -248,7 +248,7 @@ def test_external_linear_density_mesh_replaces_the_aw_profile(
 @pytest.mark.physics_invariant
 @pytest.mark.parametrize(
     ('density', 'inside_out'),
-    [(0.0, False), (-4500.0, False), ('nan', False), ('inf', False), (-4500.0, True)],
+    [('0.0', False), ('-4500.0', False), ('nan', False), ('inf', False), ('-4500.0', True)],
 )
 def test_external_mesh_with_an_unphysical_cell_is_refused(
     run_spider, tmp_path, density, inside_out
@@ -268,7 +268,7 @@ def test_external_mesh_with_an_unphysical_cell_is_refused(
     run_spider(overrides=options, name='valid_mesh')
 
     rows = np.loadtxt(mesh_file, dtype=str)
-    rows[50 + 8, 2] = str(density)  # kg/m^3, cell 8 after 50 cell faces
+    rows[50 + 8, 2] = density  # kg/m^3, cell 8 after 50 cell faces
     if inside_out:
         rows[[8, 9], 0] = rows[[9, 8], 0]
     np.savetxt(mesh_file, rows, fmt='%s', header='50 49')
@@ -276,8 +276,19 @@ def test_external_mesh_with_an_unphysical_cell_is_refused(
         run_spider(overrides=options, name='invalid_mesh')
 
 
-def test_a_planet_without_a_mantle_is_refused(run_spider):
-    """The Adams-Williamson mesh has the same check: a core as large as the planet stops."""
-    options = ('-coresize', 1, '-MASS_COORDINATES', 0, '-nstepsmacro', 0)
-    with pytest.raises(RuntimeError, match=r'(?s)exited with code 63 .*mass of cell 0'):
-        run_spider(overrides=options, name='no_mantle')
+@pytest.mark.physics_invariant
+@pytest.mark.parametrize(
+    ('options', 'cell'),
+    [
+        (('-coresize', 1), r'cell 0 is 0\. and its volume 0\.'),
+        (('-radius0', 1.125e-96, '-time0', 1e-95), 'cell 0 is .* and its volume (inf|-?nan)'),
+        (('-radius0', 1e-96, '-time0', 1e-95), 'cell 0 is .* and its volume (inf|-?nan)'),
+    ],
+    ids=['no mantle', 'infinite volume', 'undefined volume'],
+)
+def test_a_native_mesh_with_an_unphysical_cell_is_refused(run_spider, options, cell):
+    """The Adams-Williamson mesh has the same check: a core as large as the planet, or a length
+    scale whose cube is out of range, stops."""
+    common = ('-MASS_COORDINATES', 0, '-adams_williamson_beta', 1e-6, '-nstepsmacro', 0)
+    with pytest.raises(RuntimeError, match=rf'(?s)exited with code 63 .*mass of {cell}'):
+        run_spider(overrides=(*options, *common), name='bad_mesh')
