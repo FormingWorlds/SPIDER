@@ -103,11 +103,13 @@ $$P_S(V) = 3K_{0S}(1-x)x^{-2}\exp\left[\nu(1-x)\right]$$
 $$\text{where } x=(V/V_0)^{1/3} \text{ and } \nu=\frac{3}{2}(K'_{0S}-1)$$
 
 where $V_0$, $K_{0S}$, and $K'_{0S}$, are the zero pressure volume, adiabatic bulk modulus, and its pressure derivative.
-The total pressure is given by the volume derivative:
+The total pressure is minus the volume derivative of this energy at constant entropy:
 
-$$P^{\rm sol}(V,T) = P_S^{\rm sol} + 3N k_B\left[(1-aT)\frac{dT}{dV}\bigg|_S -  (1-aT_{0S}^{\rm sol})\frac{dT_{0S}^{\rm sol}}{dV} \right]$$
+$$P^{\rm sol}(V,T) = P_S^{\rm sol} - 3N k_B\left[(1-aT)\frac{dT}{dV}\bigg|_S -  (1-aT_{0S}^{\rm sol})\frac{dT_{0S}^{\rm sol}}{dV} \right]$$
 
 $$+ \frac{3}{2}N k_B \frac{da}{dV}(T^2 - {T_{0S}^{\rm sol}}^2)$$
+
+Without anharmonicity ($a=0$), $dT/dV|_S = -\gamma T/V$ and the last two terms reduce to the thermal pressure $3N k_B \gamma (T-T_{0S}^{\rm sol})/V$, which is positive above the reference adiabat.
 
 ### Liquid EOS
 
@@ -232,36 +234,48 @@ Together, these expressions represent a thermodynamically consistent metastable 
 
 Currently, the standard Arrhenius law is implemented.  To pin the viscosity to a reference viscosity $\eta_0$ at pressure $P_0$ and temperature $T_0$, we use:
 
-$$\log_{10} ( \eta (P,T)) = \log_{10} \eta_0 + \frac{E_a + V_aP}{RT} - \frac{E_a + V_a P_0}{R T_0}$$
+$$\ln ( \eta (P,T)) = \ln \eta_0 + \frac{E_a + V_aP}{RT} - \frac{E_a + V_a P_0}{R T_0}$$
 
-for activation energy $E_a$ and activation volume $V_a$.  This can be rewritten as:
+for activation energy $E_a$ and activation volume $V_a$, with the gas constant $R$.  SPIDER stores $\log_{10} \eta$, so `eos.c` divides the Arrhenius terms by $\ln 10$ before it adds them.  The law can be rewritten as:
 
-$$\log_{10} ( \eta (P,T)) = \log_{10} \eta_0 + \frac{(E_a + V_a(P_0 + \Delta P))T_0 - (E_a + V_aP_0)(T_0 + \Delta T)}{R T_0 (\Delta T + T_0)}$$
+$$\ln ( \eta (P,T)) = \ln \eta_0 + \frac{(E_a + V_a(P_0 + \Delta P))T_0 - (E_a + V_aP_0)(T_0 + \Delta T)}{R T_0 (\Delta T + T_0)}$$
 
 for $\Delta P = P - P_0$ and $\Delta T = T - T_0$. If we write $\Delta T' = \Delta T/T_0$, we get:
 
-$$\log_{10} ( \eta (P,T)) = \log_{10} \eta_0 + \frac{V_a \Delta P - (E_a + V_a P_0)\Delta T'}{R T_0 (1 + \Delta T')}$$
+$$\ln ( \eta (P,T)) = \ln \eta_0 + \frac{V_a \Delta P - (E_a + V_a P_0)\Delta T'}{R T_0 (1 + \Delta T')}$$
 
-$$\log_{10} ( \eta (P,T)) = \log_{10} \eta_0 + \frac{-E_a \Delta T' + V_a (\Delta P - P_0 \Delta T')}{R T}$$
+$$\ln ( \eta (P,T)) = \ln \eta_0 + \frac{-E_a \Delta T' + V_a (\Delta P - P_0 \Delta T')}{R T}$$
 
 Now the form is similar to the first equation if the last term was ignored (i.e., no assumed pinning).
 Values can be specified in the input file, where $\eta_0$ is the reference viscosity at P–T conditions given by $P_0$ and $T_0$.  Recommended CMB values are $\eta_0 = 10^{22}$, $T_0 = T_{CMB} \approx 4000$ K and $P_0 = P_{CMB} \approx 138$ GPa.  Another option is to adopt the convention used in StagYY, where $P_0 = 0$, $T_0 = 1600$ and $\eta_0 = 10^{19}$.  In this later case, the viscosity structure is pinned to the top of the 1600 K adiabat.
 
 #### Compositionally dependent viscosity
 
-Viscosity is strongly dependent on the Si-abundance in the mantle. Very Si-rich mantles are much more viscous than very Mg-rich mantles. The compositional dependency is applied simply by adding a term to the viscosity, $\ln \eta_{new} = \ln \eta + \Delta \eta_c$. It depends on the Mg/Si-ratio, which is specified in the input file with `-Mg_Si`, where you can enter 0.0 to switch it off. Usually, it is set to 1.08, the value for Earth. It is linearly dependent on Mg/Si in several steps:
+Viscosity depends strongly on the Si abundance of the mantle: a mantle rich in Si is much more viscous than a mantle rich in Mg. SPIDER adds a term to the viscosity of each phase that depends on the molar Mg/Si ratio $x$ of the phase and on the ratio $x_{\rm ref}$ for which the reference viscosity holds:
 
-$$\Delta \eta_c = 
+$$\log_{10} \eta_{\rm new} = \log_{10} \eta + f(x) - f(x_{\rm ref})$$
+
+The factor $f$ is linear in $x$ in three steps and constant above 1.5. Spaargaren et al. (2020)[^cite-spaargaren2020] explain it, and `eos.c` uses these coefficients:
+
+$$f(x) =
 \begin{cases}
-2 & \text{Mg/Si} < 0.5 \\
-\log(3.3) + (2 - \log(3.3))\frac{0.7 - \text{Mg/Si}}{0.2} & 0.5 \leq \text{Mg/Si} < 0.7 \\
-\log(3.3)\frac{1 - \text{Mg/Si}}{0.3} & 0.7 \leq \text{Mg/Si} < 1.0 \\
-\log(0.033)\frac{\text{Mg/Si}-1}{0.25} & 1.0 \leq \text{Mg/Si} < 1.25 \\
--2 + (\log(0.033) + 2)\frac{1.5 - \text{Mg/Si}}{0.25} & 1.25 \leq \text{Mg/Si} < 1.5 \\
--2 & \text{Mg/Si} \geq 1.5
+0.5185 \, (1 - x)/0.3 & x \leq 1 \\
+-1.4815 \, (x - 1)/0.25 & 1 < x \leq 1.25 \\
+-2 + 0.5185 \, (1.5 - x)/0.25 & 1.25 < x \leq 1.5 \\
+-2 & x > 1.5
 \end{cases}$$
 
-The correction above is centered around Mg/Si = 1.0. If the reference viscosity profile is not for a planet with Mg/Si=1.0, then the compositional correction should be altered to compensate for the difference. This is done by subtracting the compositional correction of the composition for which the reference viscosity profile is calculated (usually Earth-like composition). The composition for which the reference viscosity profile has been calculated can be given in the options file as `-Mg_Si_ref`. This should be set to Earth-like composition as default, since most reference viscosity profiles are calculated for Earth. The compositional correction is stored in `P visc_ref_comp`.
+For example, a melt with $x=0.5$ and a reference viscosity for $x_{\rm ref}=1$ has a $\log_{10}$ viscosity that is higher by $0.5185 \times 0.5/0.3 = 0.864$, which is a factor of 7.3.
+
+Two options per phase set the ratios. For a phase named `solid` they are:
+
+| Option | Unit | Default | Effect |
+|---|---|---|---|
+| `-solid_visc_comp` | molar ratio | -1 | $x$. A value of 0 or below switches the term off. |
+| `-solid_visc_ref_comp` | molar ratio | -1 | $x_{\rm ref}$. SPIDER reads it only when the term is on. |
+
+!!! warning "Set both options together"
+    The default of -1 is no reference composition. With `-solid_visc_comp` alone, SPIDER subtracts $f(-1) = 3.46$, which lowers the viscosity by more than 3 decades. Most reference profiles hold for the Earth, with $x_{\rm ref}=1.08$.
 
 #### Depth-dependent activation volume
 
@@ -269,17 +283,19 @@ Activation volume $V_a$ changes with depth. This change is already implemented i
 
 $$V_a(P) = V_0 \exp(- P/P_i)$$
 
-where $V_0$ is the same as the value for $V_a$ used before, and pressure scaling $P_i$ is given by Rozel et al. at $P_i=200$ GPa in the lower mantle, and zero in the upper mantle. Currently, in SPIDER it is not possible yet to vary this value between UM and LM (or between layers), but that should not be difficult to implement. Currently, this part is controlled by two input parameters: `-activation_volume_pressure_dependency` is used to switch this formula on or off (1 is on, any other integer is off), while `-activation_volume_pressure_scaling` gives the scaling pressure $P_i$ for if the dependency is switched on. Currently it is set to 200e9 Pa (200 GPa).
+where $V_0$ is the same as the value for $V_a$ used before, and pressure scaling $P_i$ is given by Rozel et al. at $P_i=200$ GPa in the lower mantle, and zero in the upper mantle. SPIDER uses one $P_i$ for each phase, so it cannot differ between the upper and the lower mantle.
+
+For a phase named `solid`, `-solid_activation_volume` sets $V_0$ in m$^3$/mol (default 0) and `-solid_activation_volume_pressure_scale` sets $P_i$ in Pa (default -1). A value of $P_i$ of 0 or below keeps the activation volume constant at $V_0$. For $P_i=200$ GPa, set the option to `200e9`.
 
 Using this description for $V_a$ changes the equation for viscosity, since the $V_a$ multiplied with $P$ is not the same as the one multiplied with $P_0$. Starting from the Arrhenius equation, we get:
 
-$$\ln ( \eta (P,T)) = \ln \eta_0 + \frac{( V_a(P)*(P_0 + \Delta P))*T_0 -  V_a(P_0)*P_0*(T_0 + \Delta T) + E_a (T_0 - (T_0 + \Delta T))}{R T_0 (\Delta T + T_0)}$$
+$$\ln ( \eta (P,T)) = \ln \eta_0 + \frac{V_a(P) (P_0 + \Delta P) T_0 -  V_a(P_0) P_0 (T_0 + \Delta T) + E_a (T_0 - (T_0 + \Delta T))}{R T_0 (\Delta T + T_0)}$$
 
 which can be slightly rewritten to the form which is implemented in SPIDER:
 
 $$\ln ( \eta (P,T)) = \ln \eta_0 + \frac{V_a(P) \Delta P + P_0 \left( V_a(P) - V_a(P_0) (1 + \Delta T' ) \right) - E_a \Delta T' }{R T}$$
 
-since $T = T_0(1 + \Delta T' )$. Also, $V_a(P_0) =\exp(-P_0/P_i)$ is a constant throughout the simulation.
+since $T = T_0(1 + \Delta T' )$. Here $V_a(P_0) = V_0 \exp(-P_0/P_i)$ is constant throughout the simulation.
 
 [^cite-stolper2007]: E. Stolper, P. Asimow, *[Insights into mantle melting from graphical analysis of one-component systems](https://doi.org/10.2475/08.2007.01)*, American Journal of Science, 307, 1051-1139, 2007. [SciX](https://scixplorer.org/abs/2007AmJS..307.1051S/abstract).
 [^cite-stixrude2009]: L. Stixrude, N. de Koker, N. Sun, M. Mookherjee, B. B. Karki, *[Thermodynamics of silicate liquids in the deep Earth](https://doi.org/10.1016/j.epsl.2008.12.006)*, Earth and Planetary Science Letters, 278, 226-232, 2009. [SciX](https://scixplorer.org/abs/2009E%26PSL.278..226S/abstract).
@@ -296,3 +312,4 @@ since $T = T_0(1 + \Delta T' )$. Also, $V_a(P_0) =\exp(-P_0/P_i)$ is a constant 
 [^cite-bower2018]: D. J. Bower, P. Sanan, A. S. Wolf, *[Numerical solution of a non-linear conservation law applicable to the interior dynamics of partially molten planets](https://doi.org/10.1016/j.pepi.2017.11.004)*, Physics of the Earth and Planetary Interiors, 274, 49-62, 2018. [SciX](https://scixplorer.org/abs/2018PEPI..274...49B/abstract).
 [^cite-bower2019]: D. J. Bower, D. Kitzmann, A. S. Wolf, P. Sanan, C. Dorn, A. V. Oza, *[Linking the evolution of terrestrial interiors and an early outgassed atmosphere to astrophysical observations](https://doi.org/10.1051/0004-6361/201935710)*, Astronomy & Astrophysics, 631, A103, 2019. [SciX](https://scixplorer.org/abs/2019A%26A...631A.103B/abstract).
 [^cite-rozel2017]: A. B. Rozel, G. J. Golabek, C. Jain, P. J. Tackley, T. Gerya, *[Continental crust formation on early Earth controlled by intrusive magmatism](https://doi.org/10.1038/nature22042)*, Nature, 545, 332-335, 2017. [SciX](https://scixplorer.org/abs/2017Natur.545..332R/abstract).
+[^cite-spaargaren2020]: R. J. Spaargaren, M. D. Ballmer, D. J. Bower, C. Dorn, P. J. Tackley, *[The influence of bulk composition on the long-term interior-atmosphere evolution of terrestrial exoplanets](https://doi.org/10.1051/0004-6361/202037632)*, Astronomy & Astrophysics, 643, A44, 2020. [SciX](https://scixplorer.org/abs/2020A%26A...643A..44S/abstract).
