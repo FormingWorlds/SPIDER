@@ -40,11 +40,13 @@ Partial pressure follows a modified (power-law) Henry's law:
 
 $$p_v ( X_v ) = \left( \frac{X_v}{\alpha_v} \right)^{\beta_v}$$
 
-In SPIDER we use scaled mass (omitting the $4 \pi$ factor):
+In SPIDER we use scaled mass (omitting the $4 \pi$ factor). For the initial condition, the solid, dissolved and atmospheric masses and the reaction mass add up to the initial inventory:
 
-$$X_v (k_v M^s + M^l) + \frac{R_p^2}{g} \left( \frac{\mu_v^g}{\bar{\mu}} \right) p_v + m_v^e + m_v^o + m_v^r = X_v^{\rm init} M^m$$
+$$X_v (k_v M^s + M^l) + \frac{R_p^2}{g} \left( \frac{\mu_v^g}{\bar{\mu}} \right) p_v + m_v^r = X_v^{\rm init} M^m$$
 
-We solve for volatile mass fraction in the liquid phase, from which we can compute volatile mass in solid and gas phases.
+The reaction mass $m_v^r$ has a sign: it is positive for a species that the reactions consume and negative for one that they produce, so the sum gives the inventory before the reactions. SPIDER has no separate ocean reservoir, and nothing has escaped at the start. "Ocean" in an option name or in the output is a unit for an inventory.
+
+With `-IC_ATMOSPHERE 1` (initial total abundance), SPIDER solves these equations for the partial pressures $p_v$ and the reaction masses together. The solubility law then gives the dissolved mass fraction $X_v$ at each pressure, and $k_v$ gives the fraction in the solid.
 
 ## Non-dimensionalisation
 
@@ -72,17 +74,28 @@ where:
 
 $$\hat{\alpha}_v = \frac{\alpha_v^{{\rm ppm/Pa}^{1/\beta_v}}}{10^6} \frac{P_0^\frac{1}{\beta_v}}{V_0}$$
 
-## Sossi Solubility
+## Solubility laws
 
-For H$_2$O, Schaefer & Fegley (2017)[^cite-schaefer2017]:
+`-<v>_SOLUBILITY` selects the law of the volatile `<v>`:
+
+- `1` (default): the modified Henry's law above, with $\alpha_v$ from `-<v>_henry` in ppm/Pa$^{1/\beta_v}$ and $\beta_v$ from `-<v>_henry_pow`.
+- `3`: CO$_2$ in basalt, after Dixon et al. (1995)[^cite-dixon1995]. It uses the surface temperature and takes no coefficient.
+
+SPIDER refuses every other value.
+
+For H$_2$O, `tests/opts/reaction.opts` uses the modified Henry's law with $\beta_v = 2$ and 1.689 ppm/Pa$^{1/2}$, which is 534 ppm/bar$^{1/2}$.
+
+### Sossi Solubility
+
+The notes also contain a relation with a second term for dissolved H$_2$. SPIDER does not implement this second term:
 
 $$X_v = A{f_{H_2O}}^\frac{1}{2}+B G f_{H_2O}$$
 
-where fugacities are constrained by oxygen buffer, and $A=534$ ppm/bar$^{0.5}$ and $B=723$ ppm/bar.
+Here $f_{H_2O}$ is the fugacity of H$_2$O in bar, $A=534$ ppm/bar$^{0.5}$ and $B=723$ ppm per bar of H$_2$. $G = f_{H_2}/f_{H_2O}$ follows from the oxygen fugacity and the equilibrium constant of the water reaction (Schaefer & Fegley (2017)[^cite-schaefer2017]).
 
 ## Initial Volatile Concentration
 
-For an initial condition, we prescribe the total volatile concentration and solve the mass balance to obtain initial partial pressure consistent with chemical equilibrium criteria.
+With `-IC_ATMOSPHERE 1` we prescribe the total volatile concentration and solve the mass balance to obtain initial partial pressures that are consistent with chemical equilibrium. The other modes are on the [options page](../Reference/options.md#per-volatile-and-per-reaction-chemistry).
 
 ## Chemical Reactions
 
@@ -148,3 +161,4 @@ where $\alpha$ is bolometric albedo, $F_0'$ is averaged solar constant, and $D$ 
 [^cite-schaefer2017]: L. Schaefer, B. Fegley Jr., *[Redox States of Initial Atmospheres Outgassed on Rocky Planets and Planetesimals](https://doi.org/10.3847/1538-4357/aa784f)*, The Astrophysical Journal, 843, 120, 2017. [SciX](https://scixplorer.org/abs/2017ApJ...843..120S/abstract).
 [^cite-zahnle2019]: K. J. Zahnle, M. Gacesa, D. C. Catling, *[Strange messenger: A new history of hydrogen on Earth, as told by Xenon](https://doi.org/10.1016/j.gca.2018.09.017)*, Geochimica et Cosmochimica Acta, 244, 56-85, 2019. [SciX](https://scixplorer.org/abs/2019GeCoA.244...56Z/abstract).
 [^cite-abe1985]: Y. Abe, T. Matsui, *[The formation of an impact-generated H$_2$O atmosphere and its implications for the early thermal history of the Earth](https://doi.org/10.1029/jb090is02p0c545)*, Journal of Geophysical Research: Solid Earth, 90, C545-C559, 1985. [SciX](https://scixplorer.org/abs/1985JGR....90C.545A/abstract).
+[^cite-dixon1995]: J. E. Dixon, E. M. Stolper, J. R. Holloway, *[An experimental study of water and carbon dioxide solubilities in mid-ocean ridge basaltic liquids. Part I: Calibration and solubility models](https://doi.org/10.1093/oxfordjournals.petrology.a037267)*, Journal of Petrology, 36, 1607-1631, 1995. [SciX](https://scixplorer.org/abs/1995JPet...36.1607D/abstract).
