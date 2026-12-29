@@ -51,17 +51,19 @@ Approaches:
 
 ### Mixed phase properties
 
-Pin entropy difference between liquidus and solidus at reference pressure, assuming relatively constant with pressure. Compute all necessary quantities in mixed phase region:
+Pin the entropy difference between liquidus and solidus at the reference pressure and assume that it is nearly constant with pressure. The entropy $S$ then gives the melt fraction $\phi = (S-S_s)/\Delta S_{\rm fus}$, where $\Delta S_{\rm fus} = S_l - S_s$. The subscripts $s$ and $l$ mark values on the solidus and on the liquidus at the same pressure. `eos_composite.c` computes the mixture for $0 \leq \phi \leq 1$ as:
 
-$$T(P) = \frac{T_s + T_l}{2}$$
+$$T = (1-\phi) \, T_s + \phi \, T_l$$
 
-$$\rho(P) = \frac{1}{(1-\phi)/\rho_s + \phi/\rho_m}$$
+$$\rho = \frac{1}{(1-\phi)/\rho_s + \phi/\rho_l}$$
 
-$$C_P = C_{s,P}(1-\phi) + C_{m,P}\phi + \Delta S_{\rm fus} T$$
+$$C_P = \frac{S_l - S_s}{T_l - T_s} \, \frac{T_s + T_l}{2}$$
 
-$$\alpha = (1-\phi)\alpha_s + \phi \alpha_m$$
+$$\alpha = \frac{\rho_s - \rho_l}{\rho \, (T_l - T_s)}$$
 
-$$\left( \frac{dT}{dP} \right)_S = \frac{\alpha T}{C_p \rho}$$
+$$\left( \frac{dT}{dP} \right)_S = \frac{\alpha T}{C_P \rho}$$
+
+$C_P$ is in J/(kg K) and $\alpha$ in 1/K. Both come from the change across the melting interval, not from the heat capacity or the expansivity of the two phases. These are the values before smoothing: `-matprop_smooth_width` (in units of melt fraction, default 0) blends them with the values of the pure phase near the solidus and the liquidus.
 
 ### Thermodynamic consistency
 
