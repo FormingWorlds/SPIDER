@@ -67,9 +67,9 @@ def test_phase_boundary_matches_independent_table_read(c_test, validation_plot):
     """The loaded melt phase boundary reproduces the A11_H13 liquidus table.
 
     Cross-implementation cross-check: tests/_table_utils.py reads
-    liquidus_A11_H13.dat (Andrault et al. 2011 liquidus with the
-    Hirschmann 2013 solidus companion, the melting curves shipped for
-    Bower et al. 2018) and interpolates it with numpy.interp, sharing no
+    liquidus_A11_H13.dat (melting temperatures of Hamano et al. 2013 in
+    the upper mantle and Andrault et al. 2011 in the lower mantle, as
+    for the solidus table) and interpolates it with numpy.interp, sharing no
     code with eos.c or interp.c. The P = 0 probe pins the table edge
     (limit input): the boundary must return the first table entry.
     """

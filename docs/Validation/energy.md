@@ -23,7 +23,7 @@ The sections below detail three validation cases, their tolerances, and their te
 ![Largest flux of each transport term in the conduction-off and the conduction-only runs](../assets/validation/energy_disabled_transport.svg#only-light){ width="80%" }
 ![Largest flux of each transport term in the conduction-off and the conduction-only runs](../assets/validation/energy_disabled_transport_dark.svg#only-dark){ width="80%" }
 
-**How to read the plot.** The circles are the largest absolute flux over the basic nodes. The axis is symmetric log, linear between $-10^{-3}$ and $10^{-3}$. Jcond, Jconv, Jmix and Jgrav are the conductive, convective, mixing and separation fluxes, and Jtot is their sum. Tick labels name each case. Values are shown to 2 significant digits, because the run output moves by up to a few 1e-6 between builds of the PETSc library. A pass means that the first 2 circles sit at 0 (1e-20 W/m$^2$) and the last 2 above the dashed line at $10^3$ W/m$^2$.
+**How to read the plot.** The first 2 circles are fluxes that are off: Jcond with conduction off, and the largest of Jconv, Jmix and Jgrav in the conduction-only run. The third circle, with the label `Off: Jconv`, is Jconv with conduction off, so it is an active flux. These 3 are the largest absolute value over the basic nodes. The last circle is the absolute difference of Jtot and Jcond at the surface node of the conduction-only run. The axis is symmetric log, linear between $-10^{-3}$ and $10^{-3}$. Jcond, Jconv, Jmix and Jgrav are the conductive, convective, mixing and separation fluxes, and Jtot is their sum. Values are shown to 2 significant digits, because the run output moves by up to a few 1e-6 between builds of the PETSc library. A pass means that the first 2 circles sit at 0 (1e-20 W/m$^2$) and the last 2 above the dashed line at $10^3$ W/m$^2$.
 
 ??? info "Test details"
     - Reference: Analytical limit: a disabled transport mechanism carries zero flux, and with only conduction enabled the total flux equals the conductive flux at every node except the surface node, which carries the grey-body boundary flux.
@@ -40,7 +40,7 @@ The sections below detail three validation cases, their tolerances, and their te
 
 **How we know the right answer.** Radioactive decay follows the analytical exponential decay law. The initial sum is checked to rel 1e-6, and the combined decay factor matches to rel 1e-4.
 
-**Why it matters.** Radiogenic decay supplies essential internal heating that delays mantle freezing. PROTEUS reads integrated radiogenic heating `F_radio` (in `ReadSPIDER` of `spider.py`) into whole-planet energy budgets.
+**Why it matters.** Radiogenic decay supplies essential internal heating that delays mantle freezing. PROTEUS uses it in the energy budget of the planet: `ReadSPIDER` in `spider.py` multiplies `Hradio_s` (W/kg) by the density and the volume of each shell and adds the shells up to the power `Q_radio_W` (W). This power divided by the surface area is `F_radio` (W/m$^2$).
 
 **Known limit.** This test pins decay mechanics for synthetic isotopes, but does not benchmark geological isotope concentrations.
 

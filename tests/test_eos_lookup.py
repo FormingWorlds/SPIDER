@@ -2,8 +2,8 @@
 
 Driven through the tests/c/test_eos executable on the shipped
 1TPa-dK09-elec-free tables (de Koker and Stixrude 2009 melt and solid
-properties with the Andrault et al. 2011 liquidus and Hirschmann 2013
-solidus, as assembled for Bower et al. 2018). Invariants exercised:
+properties with melting curves from Hamano et al. 2013 in the upper
+mantle and Andrault et al. 2011 in the lower mantle). Invariants exercised:
 agreement with an independent bilinear evaluation of the same tables,
 positivity and pressure-monotonicity of the thermodynamic quantities,
 invariance of SI outputs under the choice of nondimensionalisation, and
