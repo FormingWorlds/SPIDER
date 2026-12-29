@@ -42,6 +42,39 @@ python py/plot_spider_lite.py -d output
 
 The plotting script generates a basic figure of interior profiles from your run output inside the directory `plots/`. 
 
+## Check a prescribed flux
+
+Run this example from the SPIDER directory with a positive outward entropy gradient and an inward heat flux.
+Use a fresh output directory to keep the result separate from the first example.
+
+```bash
+out=$(mktemp -d)
+./spider -options_file tests/opts/blackbody50.opts -outputDirectory "$out" \
+    -nstepsmacro 0 -n 40 -SURFACE_BC 4 -surface_bc_value -1000 -ic_dsdr 1e-5
+python - "$out/0.json" <<'PYTHON'
+import json
+import sys
+
+with open(sys.argv[1]) as stream:
+    data = json.load(stream)["data"]
+
+def first(key):
+    """Read the first value in SI units."""
+    field = data[key]
+    return float(field["values"][0]) * float(field["scaling"])
+
+assert first("dSdxi_b") > 0
+assert first("S_b") == first("S_s")
+print(f"Surface entropy {first('S_b'):.1f} J/kg/K")
+print(f"Outward flux {first('Jtot_b'):.1f} W/m²")
+PYTHON
+```
+
+The initial surface entropy is 2600.0 J/kg/K and the outward flux is -1000.0 W/m².
+The positive gradient remains in the output.
+The [surface rule](../Explanations/boundary_conditions.md#surface-entropy-for-a-prescribed-flux) affects the entropy at the surface, while the prescribed flux sets the heat transfer.
+See the [grid comparison](../Validation/bc.md#cell-width-and-heat-balance).
+
 ## 3. Next steps
 
 - Try a different options file in `tests/opts/`.

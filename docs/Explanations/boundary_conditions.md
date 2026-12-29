@@ -12,6 +12,37 @@ Here you can find a detailed overview of the SPIDER formulation.
 !!! note 
     This model overview is taken from the [notes](https://github.com/FormingWorlds/SPIDER/tree/main/notes/) and contains an extended description of the equations and derivations related to the SPIDER code. It is still **work in progress.** 
 
+## Surface entropy for a prescribed flux
+
+How does SPIDER get the ground temperature when the atmosphere supplies a heat flux?
+
+**Short answer.** With `-SURFACE_BC 4`, SPIDER uses the entropy of the top cell and the gradient at the surface.
+Where the entropy falls towards the surface, SPIDER extends the line to the surface.
+Where it rises, the surface gets the entropy of the top cell.
+
+The surface node is the outer face of the top cell.
+Let $h$ be its cell width in the mesh coordinate $\xi$ [m], which increases outwards.
+The stored gradient $G$ is the derivative of specific entropy with respect to $\xi$ [J/kg/K/m].
+From the cell centre to the surface, the linear change is $D = hG/2$ [J/kg/K].
+For top cell entropy $S_c$, the surface entropy $S_0$ [J/kg/K] is
+
+$$S_0 = S_c + \min(D,0).$$
+
+A stable layer below a molten cell can produce a large positive gradient.
+Extending the line would warm the surface as the lower cell cools, even at constant $S_c$.
+The rule assumes that the top cell mixes.
+The rule does not read the sign of the surface flux.
+
+- At $D>0$, the surface entropy changes at the rate of the top cell.
+- At $D<0$, its rate also includes $h/2$ times the rate of change of $G$.
+- At zero the two values agree, but their slopes differ.
+- A nonfinite linear estimate stops the calculation.
+
+The equation of state gives the temperature at surface pressure before any thin boundary layer correction.
+When heat flows into a conductive cell, the surface can be too cold by an amount of first order in the cell width.
+
+**Where this is checked.** [The last molten cell](../Validation/bc.md#the-last-molten-cell) and [the gradient](../Validation/bc.md#the-surface-gradient).
+
 ## Surface radiative-interior flux balance
 
 ### Algebraic approach (preferred, implemented)
@@ -36,7 +67,7 @@ From mixing length theory, heat flux is:
 
 $$J_q = \rho c_p \kappa_{\rm h} \left[ \frac{\partial T}{\partial z}-\left( \frac{\partial T}{\partial z} \right)_s \right] + \rho c_p \kappa \frac{\partial T}{\partial z}$$
 
-For viscous case [^cite-ABE93]:
+The viscous case follows Abe (1993)[^cite-abe1993].
 
 $$\kappa_h = \frac{\alpha g l^4}{18 \nu} \left[ \frac{\partial T}{\partial z}-\left( \frac{\partial T}{\partial z} \right)_s \right]$$
 
@@ -88,4 +119,4 @@ This enables three boundary conditions via choice of $E_{in}$:
 2. **$E_{in}=\text{constant}$**: Constant heat flux from core buffers CMB cooling
 3. **$E_{in}=E_{cmb}$**: Isothermal boundary condition (flux from core balances ocean cooling)
 
-[^cite-ABE93]: Yutaka Abe, *Thermal Evolution and Chemical Differentiation of the Terrestrial Magma Ocean*, Evolution of the Earth and Planets, 1993.
+[^cite-abe1993]: Y. Abe, *[Thermal Evolution and Chemical Differentiation of the Terrestrial Magma Ocean](https://doi.org/10.1029/GM074p0041)*, Evolution of the Earth and Planets, Geophysical Monograph Series, 74, 41-54, 1993. [SciX](https://scixplorer.org/abs/1993GMS....74...41A/abstract).

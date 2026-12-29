@@ -6,7 +6,7 @@ This page checks the boundary condition (BC) implementations in `bc.c`, which co
 The boundary condition routines specify how energy and entropy enter, or leave, the planetary mantle.
 Validation means that we test boundary condition options against analytical identities, and against prescribed inputs.
 If boundary condition dispatch fails, energy conservation is violated at the surface, or at the core-mantle boundary (CMB). The SPIDER options `SURFACE_BC` and `CORE_BC` select the boundary condition at the surface and at the CMB.
-The sections below detail two validation cases, their tolerances, and their test commands.
+The sections below detail five validation cases, their tolerances, and their test commands.
 
 ## Constant-entropy BC pins the initial surface
 
@@ -42,7 +42,7 @@ The sections below detail two validation cases, their tolerances, and their test
 
 **Why it matters.** PROTEUS passes the atmospheric radiative flux into SPIDER using option `-SURFACE_BC 4` and `-surface_bc_value`, so SPIDER must echo this flux exactly.
 
-**Known limit.** The test reads only the reported `Fatm` and emissivity; it does not check that the interior total flux at the surface (`Jtot` at node 0, set in `bc.c`) uses the prescribed value. `SURFACE_BC` is read in `atmosphere.c`, `bc.c` and `energy.c`.
+**Known limit.** The test reads only the reported `Fatm` and emissivity; it does not check that the interior total flux at the surface (`Jtot_b` at node 0, set in `energy.c`) uses the prescribed value. `SURFACE_BC` is read in `atmosphere.c`, `bc.c` and `energy.c`.
 
 ![Reported surface flux of the prescribed-flux run against the grey-body law with emissivity 1 and with the reported emissivity](../assets/validation/bc_prescribed_flux.svg#only-light){ width="80%" }
 ![Reported surface flux of the prescribed-flux run against the grey-body law with emissivity 1 and with the reported emissivity](../assets/validation/bc_prescribed_flux_dark.svg#only-dark){ width="80%" }
@@ -56,7 +56,76 @@ The sections below detail two validation cases, their tolerances, and their test
     - Command: `make`, then `pytest -o addopts= tests/test_bc.py::test_prescribed_flux_bc_echoes_value_and_inverts_emissivity` (add `--validation-plots` to write the plot pair)
     - Companion test: `tests/test_bc.py::test_mantle_cools_from_the_top_between_surface_and_cmb` verifies that the core-mantle boundary remains hotter than the surface.
 
+## The last molten cell
+
+**Why this check exists.** A molten cell can sit on solid rock. A line through the two centres can then give an artificially hot surface.
+
+**What it tests.** A restart puts 2600 J/kg/K in the first cell and 1100 J/kg/K in the second. The test checks their melt fractions and then reverses the order.
+
+**How we know the right answer.** On a uniform grid the surface is half a cell beyond the first centre. The linear values are 3350 and 350 J/kg/K. With a mixed top cell the first value becomes 2600 J/kg/K. These are the values of [Aragog](https://proteus-framework.org/aragog/Explanations/surface_bc.html) with no lower entropy limit.
+
+**Why it matters.** The atmosphere receives a temperature derived from this entropy. The heat flux stays zero in both tests.
+
+**Known limit.** The reverse profile checks the entropy calculation only. It does not establish the accuracy of the temperature at such a low entropy.
+
+![Surface entropy against top cell entropy for both orders of the two cells](../assets/validation/bc_entropy_order.svg#only-light){ width="80%" }
+![Surface entropy against top cell entropy for both orders of the two cells](../assets/validation/bc_entropy_order_dark.svg#only-dark){ width="80%" }
+
+**How to read the plot.** The horizontal axis gives the top cell entropy and the vertical axis the surface entropy. Each SPIDER circle must lie inside the Aragog square. The right pair represents the molten top cell.
+
+??? info "Test details"
+    - Reference: Aragog `top_node_entropy` with spacing ratio 1 and no lower bound. The two values are pinned in the test.
+    - Tolerance: Absolute error at most $10^{-10}$ J/kg/K for the surface entropy.
+    - Test id: `tests/test_bc.py::test_last_molten_cell`
+    - Command: `make`, then `pytest tests/test_bc.py::test_last_molten_cell --validation-plots`
+
+## The surface gradient
+
+**Why this check exists.** The [surface rule](../Explanations/boundary_conditions.md#surface-entropy-for-a-prescribed-flux) changes slope at zero gradient. A restart can carry a gradient even when the two cells agree.
+
+**What it tests.** Three restarts hold both cells at 2600 J/kg/K and vary only the surface gradient. A companion test follows the entropy of the first cell for one year.
+
+**How we know the right answer.** At fixed cell entropy, the linear half step changes by half the cell width times the change in gradient. A positive half step must give zero change in surface entropy.
+
+**Why it matters.** Discarding the stored gradient would also remove the response on the negative side.
+
+**Known limit.** The slope at zero has two one-sided values. A single centred difference would mix them.
+
+![Change in surface entropy for negative, zero and positive linear half steps](../assets/validation/bc_entropy_gradient.svg#only-light){ width="80%" }
+![Change in surface entropy for negative, zero and positive linear half steps](../assets/validation/bc_entropy_gradient_dark.svg#only-dark){ width="80%" }
+
+**How to read the plot.** Both axes are in J/kg/K. The horizontal axis gives the linear half step. The vertical axis gives the surface entropy minus the cell entropy. The circles follow the dashed line to zero and stay at zero to the right.
+
+??? info "Test details"
+    - Reference: Analytical one-sided slopes of the surface entropy with respect to the gradient, half the cell width and zero.
+    - Tolerance: Relative error at most $10^{-6}$ for the negative side and exact zero for the positive side.
+    - Test id: `tests/test_bc.py::test_surface_entropy_response_to_gradient`
+    - Command: `make`, then `pytest tests/test_bc.py::test_surface_entropy_response_to_gradient --validation-plots`
+
+## Cell width and heat balance
+
+**Why this check exists.** Changing the surface entropy must preserve the power that enters or leaves the mantle.
+
+**What it tests.** Two grids with 40 and 80 basic nodes start with the same positive radial entropy gradient. Each grid receives both signs of a flux of 100,000 W/m² in separate runs.
+
+**How we know the right answer.** Power equals area times flux. The power through the inner face minus that through the outer face equals the rate of heat gain after internal sources are subtracted. The linear entropy excess scales with cell width.
+
+**Why it matters.** A temperature estimate must not supply extra energy to the top cell.
+
+**Known limit.** For inward heat, the bound can underestimate the temperature. At the initial gradient of $10^{-5}$ J/kg/K/m it gives 0.58 K and 0.29 K less than linear extrapolation on the coarse and fine grids. This comparison at fixed entropy does not measure a steady conductive profile.
+
+![Surface entropy excess against cell width at both resolutions](../assets/validation/bc_entropy_width.svg#only-light){ width="80%" }
+![Surface entropy excess against cell width at both resolutions](../assets/validation/bc_entropy_width_dark.svg#only-dark){ width="80%" }
+
+**How to read the plot.** The horizontal axis gives cell width in the mesh coordinate. The dashed line gives the linear excess above the top cell entropy. Both circles must lie at zero for either flux direction.
+
+??? info "Test details"
+    - Reference: First shell energy balance and linear half step across the top cell.
+    - Tolerance: Relative error at most $10^{-10}$ in the power, net heat gain and ratio of linear excesses. The bounded excess must vanish exactly.
+    - Test id: `tests/test_bc.py::test_prescribed_flux_bounds_surface_entropy`
+    - Command: `make`, then `pytest tests/test_bc.py::test_prescribed_flux_bounds_surface_entropy --validation-plots`
+
 ## Related code
 
-- `bc.c`: `set_surface_flux_from_atmosphere`, `set_surface_entropy_constant`, `set_cmb_entropy_constant`.
+- `bc.c`: `set_surface_entropy_from_surface_gradient`, `set_surface_flux_from_atmosphere`, `set_surface_entropy_constant`, `set_cmb_entropy_constant`.
 - `tests/test_bc.py`: `test_prescribed_flux_bc_echoes_value_and_inverts_emissivity`, `test_constant_entropy_bc_pins_the_initial_surface`.

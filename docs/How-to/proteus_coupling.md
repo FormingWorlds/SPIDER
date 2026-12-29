@@ -43,6 +43,16 @@ At the end of a sub-step, `ReadSPIDER` loads the last JSON file and takes:
 
 Any change to these field names, their units, or their scalings is a breaking change for the coupling and warrants a SPIDER release (see [Releasing](releasing.md)).
 
+### Surface entropy and restart data
+
+With `-SURFACE_BC 4`, `set_surface_entropy_from_surface_gradient` in `bc.c` limits `S_b[0]` to at most `S_s[0]` [J/kg/K].
+The gradient `dSdxi_b[0]` [J/kg/K/m] is a separate state variable.
+A restart must use the stored gradient even when the surface and cell entropies agree.
+In that case their difference would give zero and lose any positive gradient.
+The default flux boundary sets `Jtot_b[0]` to `surface_bc_value` [W/m²], positive outwards.
+With `-SURFACE_BC_ACC 1` the solver instead seeks a gradient that balances the fluxes.
+See [surface entropy](../Explanations/boundary_conditions.md#surface-entropy-for-a-prescribed-flux) and [the example](../Tutorials/first_run.md#check-a-prescribed-flux).
+
 ## External structural mesh
 
 By default SPIDER builds its own mesh from the Adams-Williamson equation of state. When PROTEUS runs the [Zalmoxis](https://proteus-framework.org/Zalmoxis/) structure solver, it instead supplies a precomputed radial mesh and passes `-MESH_SOURCE 1 -mesh_external_filename <path>`. PROTEUS derives the core size from the mesh itself, and, when the structure is recomputed mid-run, blends successive meshes and remaps the entropy field onto the new nodes so the restart stays consistent. The mesh file format is described on the [external mesh input](external_mesh_input.md) page.
