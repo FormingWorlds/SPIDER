@@ -46,3 +46,5 @@ def test_extractor_reads_type_default_and_description(tmp_path):
         ('-dtmacro', 'scalar', '', 'years'),
         ('-n', 'positive integer', '200', ''),
     ]
+    source.write_text('/* "-n" */\n')
+    assert generator.extract_options(source) == []

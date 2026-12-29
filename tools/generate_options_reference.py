@@ -3,8 +3,8 @@
 
 SPIDER is configured entirely through PETSc-style options (one
 ``-name value`` per line in an options file, or the same flags on the
-command line). ``parameters.c`` is the single place the options are
-consumed, so this script extracts every literal option registration
+command line). ``parameters.c`` reads every option with a fixed name, so
+this script extracts every literal option registration
 (``PetscOptionsGet*("-name", ..., default, ...)`` together with any
 same-line unit comment) and writes a markdown reference table.
 
@@ -39,9 +39,9 @@ _HELPER_RE = re.compile(
     r'PetscOptionsGet(?P<kind>PositiveScalar|PositiveInt)\s*\(\s*"(?P<name>-[A-Za-z0-9_]+)"'
     r'\s*,\s*[^,]+,\s*(?P<default>[^,]+),'
 )
-# PetscOptionsGetScalar/Int/Bool/String(NULL,NULL,"-name",...)  (PETSc API)
+# PetscOptionsGetScalar/Real/Int/Bool/String(NULL,NULL,"-name",...)  (PETSc API)
 _PETSC_RE = re.compile(
-    r'PetscOptionsGet(?P<kind>Scalar|Int|Bool|String)\s*\(\s*NULL\s*,\s*NULL\s*,'
+    r'PetscOptionsGet(?P<kind>Scalar|Real|Int|Bool|String)\s*\(\s*NULL\s*,\s*NULL\s*,'
     r'\s*"(?P<name>-[A-Za-z0-9_]+)"'
 )
 _COMMENT_RE = re.compile(r'//\s*(.*)$')
@@ -50,6 +50,7 @@ _KIND_LABEL = {
     'PositiveScalar': 'positive scalar',
     'PositiveInt': 'positive integer',
     'Scalar': 'scalar',
+    'Real': 'scalar',
     'Int': 'integer',
     'Bool': 'flag',
     'String': 'string',
@@ -60,9 +61,12 @@ _HEADER = """# Runtime options
 SPIDER is configured through PETSc-style options: one `-name value`
 pair per line in an options file passed as
 `spider -options_file <file.opts>`, with further pairs on the command
-line overriding the file. All options are consumed in `parameters.c`;
-this page is generated from it by `tools/generate_options_reference.py`.
-All values are SI unless the description notes otherwise.
+line overriding the file. SPIDER reads the options of the table below in
+`parameters.c`, and the EOS routines read the properties and table paths
+of each phase. `tools/generate_options_reference.py` generates this page
+from `parameters.c`. All values are SI unless the description notes
+otherwise: the step `-dtmacro` and the start time `-t0` are in years, the
+time scale `-time0` is in seconds.
 
 The annotated example configurations under `tests/opts/` show working
 combinations: `blackbody50.opts` is the minimal grey-body cooling setup
@@ -82,18 +86,37 @@ The options below are registered with runtime-composed names, so they
 appear once per phase, radionuclide, or volatile rather than as fixed
 strings.
 
+### Internal mesh
+
+With `-MESH_SOURCE 0` (the default) SPIDER computes density and pressure
+from the Adams-Williamson equation of state. Its prefix is always
+`adams_williamson`:
+
+| Option | Unit | Default | Description |
+|---|---|---|---|
+| `-adams_williamson_rhos` | kg/m$^3$ | `4078.95095544` | density at the surface |
+| `-adams_williamson_beta` | 1/m | `1.1115348931000002e-07` | rate at which ln(density) increases with depth |
+
+These options do not take the name of a phase: SPIDER does not read
+`-melt_rhos` or `-melt_beta`.
+
 ### Per-phase equation of state
 
-`-phase_names <melt,solid>` declares the phases; each phase `<p>` then
-reads its own EOS configuration: `-<p>_TYPE` (1 = lookup), the table
-files `-<p>_alpha_filename`, `-<p>_cp_filename`, `-<p>_dTdPs_filename`,
+`-phase_names <melt,solid>` declares the phases. Each phase `<p>` uses a
+lookup table and reads its own EOS configuration: `-<p>_TYPE` (1 = lookup,
+the default and the only accepted value), the table files
+`-<p>_alpha_filename`, `-<p>_cp_filename`, `-<p>_dTdPs_filename`,
 `-<p>_rho_filename`, `-<p>_temp_filename` (each also available with an
 `_rel_to_src` suffix to resolve relative to the source tree),
 `-<p>_phase_boundary_filename`, the transport constants `-<p>_log10visc`
-and `-<p>_cond`, the viscosity law parameters `-<p>_activation_energy`,
-`-<p>_activation_volume`, `-<p>_visc_ref_temp`, `-<p>_visc_ref_pressure`,
-`-<p>_visc_ref_comp`, and the Adams-Williamson parameters `-<p>_rhos`
-and `-<p>_beta` (used with the `adamswilliamson` EOS type).
+and `-<p>_cond`, and the viscosity law parameters `-<p>_activation_energy`,
+`-<p>_activation_volume`, `-<p>_activation_volume_pressure_scale`,
+`-<p>_visc_ref_temp`, `-<p>_visc_ref_pressure`, `-<p>_visc_comp` and
+`-<p>_visc_ref_comp`. The last two are the molar Mg/Si ratios of the phase
+and of its reference viscosity;
+[Material properties](../Explanations/material_properties.md#compositionally-dependent-viscosity)
+gives the law. The fixed options `-Mg_Si0` and `-Mg_Si1` do not change the
+viscosity.
 
 ### Per-radionuclide heating
 
@@ -104,12 +127,27 @@ radionuclide `<r>` reads `-<r>_t0` (years), `-<r>_abundance`
 
 ### Per-volatile and per-reaction chemistry
 
-Volatile species and their reactions (used by configurations like
-`tests/opts/reaction.opts`) read per-species solubility, molar mass,
-initial abundance, and escape parameters under the volatile's name
-prefix (for example `-H2O_initial_ppmw`), plus reaction definitions
-pairing the species. The reaction test configuration documents the
-working set.
+`-volatile_names <name,...>` declares the volatiles. Each volatile `<v>`
+reads its solubility, molar mass, opacity, initial content and escape
+parameters under its own name. With `-PSEUDO_VOLATILES` off,
+`-IC_ATMOSPHERE` selects the input that sets the initial content:
+
+| `-IC_ATMOSPHERE` | Input | Unit |
+|---|---|---|
+| `1` (default) | `-<v>_initial_total_abundance`, the total in the mantle and the atmosphere | ppm by mass, relative to the mantle mass |
+| `2` | the restart file `-ic_atmosphere_filename` | |
+| `3` | `-<v>_initial_atmos_pressure`, the partial pressure at the surface | Pa |
+| `4` | `-<v>_initial_ocean_moles`, the total in the mantle and the atmosphere | moles of H$_2$O in the present ocean (7.69e22 mol) |
+
+For a total of 100 ppm of water, set `-IC_ATMOSPHERE 1` and
+`-H2O_initial_total_abundance 100`. The output file reports this
+abundance as `initial_ppmw`; no option has that name, and
+`-H2O_initial_ppmw 100` leaves the total at its default of 0.
+
+The flags `-reaction_<name>` in the table of options switch the reactions
+on. A run stops with an error when `-volatile_names` lacks a volatile of a
+reaction. The configuration `tests/opts/reaction.opts` uses mode 3 with
+4 volatiles and 2 reactions.
 """
 
 

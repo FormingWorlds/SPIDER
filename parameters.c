@@ -286,11 +286,11 @@ PetscErrorCode ParametersSetFromOptions(Parameters P)
 
   /* step time (years) */
   P->dtmacro = 100;
-  ierr = PetscOptionsGetReal(NULL,NULL,"-dtmacro",&P->dtmacro,NULL);CHKERRQ(ierr);
+  ierr = PetscOptionsGetReal(NULL,NULL,"-dtmacro",&P->dtmacro,NULL);CHKERRQ(ierr); // Macro step in years, default 100.
   P->dtmacro /= SC->TIMEYRS; // non-dimensional for time stepping
 
   /* Grid parameters */
-  ierr = PetscOptionsGetPositiveInt("-n",&P->numpts_b,200,NULL);CHKERRQ(ierr);
+  ierr = PetscOptionsGetPositiveInt("-n",&P->numpts_b,200,NULL);CHKERRQ(ierr); // Number of basic nodes, at least 2. The staggered mesh has one node fewer.
   if( P->numpts_b<2 ){
       SETERRQ1(PETSC_COMM_WORLD,PETSC_ERR_ARG_OUTOFRANGE,"numpts_b must >= 2 (currently %d)",P->numpts_b);
   }
@@ -338,7 +338,7 @@ PetscErrorCode ParametersSetFromOptions(Parameters P)
   /* core radius relative to physical radius i.e. radius */
   /* therefore, scaled (code) core radius is P->coresize * P->radius
      and actual physical core radius is P->coresize * P->radius * SC->RADIUS */
-  ierr = PetscOptionsGetPositiveScalar("-coresize",&P->coresize,0.55,NULL);CHKERRQ(ierr); // Earth core radius
+  ierr = PetscOptionsGetPositiveScalar("-coresize",&P->coresize,0.55,NULL);CHKERRQ(ierr); // Core radius divided by the outer radius of the SPIDER domain.
 
   ierr = PetscOptionsGetPositiveInt("-mixing_length",&P->mixing_length,1,NULL);CHKERRQ(ierr);
   if( P->mixing_length==1 ){
@@ -370,9 +370,9 @@ PetscErrorCode ParametersSetFromOptions(Parameters P)
   }
 
   P->Mg_Si0 = 0.0;
-  ierr = PetscOptionsGetScalar(NULL,NULL,"-Mg_Si0",&P->Mg_Si0,NULL);CHKERRQ(ierr);
+  ierr = PetscOptionsGetScalar(NULL,NULL,"-Mg_Si0",&P->Mg_Si0,NULL);CHKERRQ(ierr); // Read but not used. The phase options `_visc_comp` and `_visc_ref_comp` set the Mg/Si term of the viscosity.
   P->Mg_Si1 = 0.0;
-  ierr = PetscOptionsGetScalar(NULL,NULL,"-Mg_Si1",&P->Mg_Si1,NULL);CHKERRQ(ierr);
+  ierr = PetscOptionsGetScalar(NULL,NULL,"-Mg_Si1",&P->Mg_Si1,NULL);CHKERRQ(ierr); // Read but not used, like `-Mg_Si0`.
 
   /* initial condition for interior */
   ierr = PetscOptionsGetPositiveInt("-IC_INTERIOR",&P->IC_INTERIOR,1,NULL);CHKERRQ(ierr);
@@ -387,7 +387,7 @@ PetscErrorCode ParametersSetFromOptions(Parameters P)
   P->t0 = 0.0;
   PetscScalar t0 = 0.0;
   PetscBool t0_set = PETSC_FALSE;
-  ierr = PetscOptionsGetReal(NULL,NULL,"-t0",&t0,&t0_set);CHKERRQ(ierr);
+  ierr = PetscOptionsGetReal(NULL,NULL,"-t0",&t0,&t0_set);CHKERRQ(ierr); // Start time in years, default 0. With `-IC_INTERIOR 2` the time in the restart file replaces it.
   if( t0_set ) P->t0 = t0;
   P->t0 /= SC->TIMEYRS; // non-dimensional for time stepping
 
@@ -395,7 +395,7 @@ PetscErrorCode ParametersSetFromOptions(Parameters P)
 
   P->ic_melt_pressure = 30.0; // GPa
   if ( P->IC_INTERIOR==3 ){
-    ierr = PetscOptionsGetScalar(NULL,NULL,"-ic_melt_pressure",&P->ic_melt_pressure,NULL);CHKERRQ(ierr);
+    ierr = PetscOptionsGetScalar(NULL,NULL,"-ic_melt_pressure",&P->ic_melt_pressure,NULL);CHKERRQ(ierr); // Read with `-IC_INTERIOR 3` but not used. The initial entropy follows the phase boundary of the first phase, capped at `-ic_adiabat_entropy`.
   }
 
   /* initial entropy at top of adiabat (J/kg/K) */
