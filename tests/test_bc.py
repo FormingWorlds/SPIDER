@@ -19,7 +19,7 @@ import json
 import numpy as np
 import pytest
 
-from tests._json_utils import atmosphere_si, data_si, read_output
+from tests._json_utils import atmosphere_si, data_si, field_si, read_output
 
 pytestmark = [pytest.mark.smoke, pytest.mark.timeout(120)]
 
@@ -193,6 +193,31 @@ def test_prescribed_flux_bounds_surface_entropy(cached_spider_run, validation_pl
         )
 
     validation_plot(figure, 'bc_entropy_width')
+
+
+@pytest.mark.physics_invariant
+@pytest.mark.parametrize(('requested', 'surface'), [(2550, 2550), (2600, 2600), (2700, 2600)])
+def test_initial_surface_entropy_and_co2_inventory(run_spider, requested, surface):
+    """The atmosphere and the first output must use the same surface temperature.
+
+    The requested entropy sets the initial gradient even above the cell value.
+    Before any reaction, all of the initial CO2 must be in physical reservoirs.
+    """
+    options = (
+        f'-nstepsmacro 0 -n 40 -SURFACE_BC 4 -surface_bc_value 1000 '
+        f'-ic_surface_entropy {requested} -CO2_initial_atmos_pressure 1e8'
+    )
+    folder = run_spider('reaction.opts', overrides=options.split(), name='initial_surface')
+    doc = read_output(folder, 0)
+    cell = data_si(doc, 'S_s')[0]
+    half_width = -np.diff(data_si(doc, 'xi_b'))[0] / 2
+    assert cell == pytest.approx(2600, abs=1e-10)
+    assert data_si(doc, 'S_b')[0] == pytest.approx(surface, abs=1e-10)
+    assert cell + half_width * data_si(doc, 'dSdxi_b')[0] == pytest.approx(requested, abs=1e-10)
+    co2 = doc['atmosphere']['CO2']
+    initial = field_si(co2['initial_kg'])[0]
+    assert initial > 0
+    assert field_si(co2['physical_kg'])[0] == pytest.approx(initial, rel=1e-10)
 
 
 @pytest.mark.physics_invariant
