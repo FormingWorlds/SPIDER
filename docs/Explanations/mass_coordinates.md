@@ -52,7 +52,9 @@ where $U$ is the local barycentric velocity in the radial direction.
 
 We time step the following equation in SPIDER:
 
-$$\rho T \left( \frac{\partial s}{\partial t} \right)_\xi = - \frac{\rho}{\rho_0 \xi^2} \left(\frac{\partial}{\partial \xi} \right)_t \left( r^2 \left[ \vec{J}_q + \Delta h (\vec{J}_m + \vec{J}_{cm}) \right] \right)$$
+$$\rho T \left( \frac{\partial s}{\partial t} \right)_\xi = - \frac{\rho}{\rho_0 \xi^2} \left(\frac{\partial}{\partial \xi} \right)_t \left( r^2 \left[ \vec{J}_q + \Delta h (\vec{J}_m + \vec{J}_{cm}) \right] \right) + \rho H$$
+
+where $H$ is the internal heating in W/kg (radiogenic and tidal), which adds $H/T$ to $\partial s/\partial t$.
 
 This description is known as the "Lagrangian description" (Kippenhahn et al. (2012)[^cite-kippenhahn2012]) because we are following mass elements.
 
@@ -64,9 +66,11 @@ $$\int_V \rho T \left( \frac{\partial s}{\partial t} \right)_\xi dV = - \int_A F
 
 #### Fluxes
 
-Heat flux becomes:
+The convective heat flux becomes:
 
-$$\vec{J}_q=-\rho T \kappa_h \frac{\partial S}{\partial r} = -\rho T \kappa_h \frac{\rho}{\rho_0} \left( \frac{r}{\xi} \right)^2 \left(\frac{\partial S}{\partial \xi} \right)_t$$
+$$\vec{J}_{\rm conv}=-\rho T \kappa_h \frac{\partial S}{\partial r} = -\rho T \kappa_h \frac{\rho}{\rho_0} \left( \frac{r}{\xi} \right)^2 \left(\frac{\partial S}{\partial \xi} \right)_t$$
+
+With conduction on, the sensible heat flux is $\vec{J}_q = \vec{J}_{\rm conv} - k \, \partial T/\partial r$, where $k$ is the thermal conductivity.
 
 ## Hydrostatic pressure
 

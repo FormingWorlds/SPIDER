@@ -16,17 +16,24 @@ Here you can find a detailed overview of the SPIDER formulation.
 
 Heat (and mass) transport for both the viscous (solid-state) and inviscid regime is parameterised using **mixing length theory**. The sensible heat flux is expressed as:
 
-$$J_q = -\rho C_p \kappa \left( \frac{\partial T}{\partial r} \right)_S - \rho C_p \kappa_{\rm h}\Delta (\delta_r T)_S$$
+$$J_q = -\rho C_p \kappa \frac{\partial T}{\partial r} - \rho C_p \kappa_{\rm h}\Delta (\delta_r T)_S$$
 
-where $\kappa$ is thermal diffusivity (conduction) and $\kappa_{\rm h}$ is eddy diffusivity (convection).
+where $\kappa$ is thermal diffusivity (conduction), $\kappa_{\rm h}$ is eddy diffusivity (convection) and $\Delta (\delta_r T)_S$ is the temperature gradient minus the adiabatic gradient. Conduction acts in every regime; it is a separate term and does not limit $\kappa_{\rm h}$.
 
-The heat-transport diffusivity is a piecewise function depending on the heat-transport regime:
+The eddy diffusivity depends on the superadiabatic buoyancy $G$, which is positive where the entropy decreases outwards:
 
-$$\kappa_h= \begin{cases}
-  \kappa & \text{if } \kappa_{\rm vis} \le \kappa \\
-  \kappa_{\rm vis}  & \text{if } \kappa < \kappa_{\rm vis} < \nu \\
-  \kappa_{\rm invis} & \text{if } \nu \leq \kappa_{\rm vis}
-\end{cases}$$
+$$G = -|g| \frac{T}{C_p} \frac{dS}{dr}$$
+
+For a thermal expansivity $\alpha > 0$, a mixing length $l$ and a kinematic viscosity $\nu$, SPIDER uses:
+
+$$\kappa_{\rm h}= \begin{cases}
+  0 & \text{if } G \le 0 \\
+  \alpha G l^4/(18 \nu) & \text{if } 0 < G \le G_{\rm crit} \quad \text{(viscous)} \\
+  l^2 \sqrt{\alpha G}/4  & \text{if } G > G_{\rm crit} \quad \text{(inviscid)}
+\end{cases}
+\qquad G_{\rm crit} = \frac{81 \nu^2}{4 \alpha l^4}$$
+
+Both expressions give $\kappa_{\rm h} = 9\nu/8$ at $G_{\rm crit}$, so the eddy diffusivity is continuous there. A positive `-eddy_diffusivity_thermal` (default 1) multiplies this value. A negative one replaces it by a constant: `-10` sets 10 m$^2$/s.
 
 In either regime, the appropriate diffusivity is:
 
@@ -38,7 +45,11 @@ To remain consistent with the entropy-pressure formulation, we rewrite in terms 
 
 $$\Delta (\delta_r T)_S = \frac{T}{C_p} \frac{dS}{dr}$$
 
-$$J_q =-\rho C_p \kappa \left( \frac{\partial T}{\partial P}\right)_S \frac{dP}{dr} - \rho \kappa_{\rm h} T \frac{dS}{dr}$$
+$$\frac{\partial T}{\partial r} = \frac{T}{C_p} \frac{dS}{dr} + \left( \frac{\partial T}{\partial P}\right)_S \frac{dP}{dr}$$
+
+$$J_q =-k \left[ \frac{T}{C_p} \frac{dS}{dr} + \left( \frac{\partial T}{\partial P}\right)_S \frac{dP}{dr} \right] - \rho \kappa_{\rm h} T \frac{dS}{dr}$$
+
+where $k = \rho C_p \kappa$ is the thermal conductivity.
 
 ## Velocity scalings
 
@@ -78,11 +89,11 @@ $$a,b = a_2,b_2 f^2 + a_1,b_1f + a_0,b_0$$
 
 Wagner et al. (2019) use a different parametrization in terms of $\alpha$ and $\beta$:
 
-$$\alpha = \left( a_0 - a_1 \gamma - a_2 \log(\text{Ra}) \right) \tanh \left( a_3 \log (\text{Ra}/\text{Ra}_c) \right)$$
+$$\alpha = \left( a_0 - a_1 \log_{10} \Delta\eta - a_2 \log_{10} \text{Ra} \right) \tanh \left( a_3 \log_{10} (\text{Ra}/\text{Ra}_c) \right)$$
 
-$$\beta = b_0 - b_1 \gamma - b_2 \log (\text{Ra})$$
+$$\beta = b_0 - b_1 \log_{10} \Delta\eta - b_2 \log_{10} \text{Ra}$$
 
-for stagnant lid regime, or more complex expressions for mobile and sluggish lids. Values are given in their Table 4.
+Here $\Delta\eta = \eta_{top}/\eta_{bottom}$ is the viscosity contrast, so $\log_{10} \Delta\eta = \gamma/\ln 10$, Ra is the Rayleigh number and $\text{Ra}_c$ its critical value. The equation for $\beta$ holds for a stagnant lid; mobile and sluggish lids need a longer expression. Their Table 4 gives the coefficients for decimal logarithms.
 
 [^cite-kamata2018]: S. Kamata, *[One-Dimensional Convective Thermal Evolution Calculation Using a Modified Mixing Length Theory: Application to Saturnian Icy Satellites](https://doi.org/10.1002/2017je005404)*, Journal of Geophysical Research: Planets, 123, 93-112, 2018. [SciX](https://scixplorer.org/abs/2018JGRE..123...93K/abstract).
 [^cite-wagner2019]: F. W. Wagner, A.-C. Plesa, A. B. Rozel, *[Calibrating mixing-length theory for thermal convection in rocky planets](https://doi.org/10.1093/gji/ggy543)*, Geophysical Journal International, 217, 75-89, 2019. [SciX](https://scixplorer.org/abs/2019GeoJI.217...75W/abstract).
