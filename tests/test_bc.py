@@ -3,7 +3,8 @@
 Driven through short cached blackbody50 runs of the spider binary.
 Invariants exercised: the prescribed-flux surface boundary condition
 (SURFACE_BC 4) echoing its SI value to the output with the emissivity
-derived by inverting the grey-body law, dispatch discrimination against
+derived by inverting the grey-body law, the entropy bound for either
+flux direction on two grids, dispatch discrimination against
 the grey-body branch, temperature ordering between the surface and the
 core-mantle boundary on the default grey-body run, the parameterised
 ultrathin boundary layer placing the reported surface temperature below
@@ -91,6 +92,50 @@ def test_prescribed_flux_bc_echoes_value_and_inverts_emissivity(
         return fig
 
     validation_plot(figure, 'bc_prescribed_flux')
+
+
+@pytest.mark.physics_invariant
+@pytest.mark.reference_pinned
+@pytest.mark.parametrize('nodes', [40, 80], ids=['40-nodes', '80-nodes'])
+@pytest.mark.parametrize('flux', [PRESCRIBED_FLUX, -PRESCRIBED_FLUX], ids=['outward', 'inward'])
+def test_prescribed_flux_bounds_surface_entropy(cached_spider_run, nodes, flux):
+    """For a mixed top cell the surface takes its entropy for a positive gradient.
+
+    Linear extrapolation across half a cell gives an excess of h G / 2
+    for cell width h and outward entropy gradient G in the mesh coordinate.
+    Test at time zero before the heat flux changes the profile.
+    """
+    gradient = 1e-5  # J kg^-1 K^-1 m^-1, opposite to the blackbody50 gradient
+    outdir = cached_spider_run(
+        overrides=(
+            '-nstepsmacro',
+            0,
+            '-n',
+            nodes,
+            '-SURFACE_BC',
+            4,
+            '-surface_bc_value',
+            flux,
+            '-ic_dsdr',
+            gradient,
+        ),
+        name='prescribed_flux_entropy',
+    )
+    doc = read_output(outdir, 0)
+    xi = data_si(doc, 'xi_b')  # m
+    cells = data_si(doc, 'S_s')  # J kg^-1 K^-1
+    surface = data_si(doc, 'S_b')[0]
+    slope = data_si(doc, 'dSdxi_b')[0]
+    assert len(xi) == nodes
+    assert cells[0] > cells[1]
+    # SI conversion and the JSON round trip account for the tolerance.
+    assert cells[0] == pytest.approx(2600, rel=1e-10)
+    assert slope * data_si(doc, 'dxidr_b')[0] == pytest.approx(gradient, rel=1e-10)
+    assert atmosphere_si(doc, 'Fatm') == pytest.approx(flux, rel=1e-10)
+    assert data_si(doc, 'Jtot_b')[0] == pytest.approx(flux, rel=1e-10)
+    linear = cells[0] + 0.5 * (xi[0] - xi[1]) * slope
+    assert linear > cells[0] + 0.1  # J kg^-1 K^-1, even on the finer grid
+    np.testing.assert_equal(surface, cells[0])
 
 
 @pytest.mark.physics_invariant
