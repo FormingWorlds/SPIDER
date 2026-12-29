@@ -57,9 +57,8 @@ PetscErrorCode set_surface_entropy_gradient_update( Ctx *E, Vec rhs )
         break;
     }
 
-    /* for most cases, we can only approximate the surface gradient update
-       in absence of a better approach, assume the update at the surface
-       is the same as the update at the node below */
+    /* Evolve the stored gradient with the node below. Where the prescribed
+       flux boundary limits the surface entropy, its rate is the first cell rate. */
     if( !BC_SET ){
         rhs_surf = rhs_below_surf;
     }
@@ -295,6 +294,7 @@ PetscErrorCode set_cmb_entropy_from_cmb_gradient( Ctx *E )
 PetscErrorCode set_surface_entropy_from_surface_gradient( Ctx *E )
 {
     PetscErrorCode  ierr;
+    PetscBool        invalid = PETSC_FALSE;
     Mesh             *M = &E->mesh;
     Solution         *S = &E->solution;
     PetscScalar      *arr_S_s, *arr_dSdxi_b, *arr_xi_b, *arr_S_b;
@@ -308,12 +308,18 @@ PetscErrorCode set_surface_entropy_from_surface_gradient( Ctx *E )
 
     arr_S_b[0] = -arr_dSdxi_b[0] * 0.5 * (arr_xi_b[1] - arr_xi_b[0]);
     arr_S_b[0] += arr_S_s[0];
+    if( E->parameters->atmosphere_parameters->SURFACE_BC == 4 ){
+        /* A prescribed flux cannot constrain an extrapolation above the top cell. */
+        invalid = PetscIsInfOrNanScalar(arr_S_b[0]);
+        if( arr_S_b[0] > arr_S_s[0] ) arr_S_b[0] = arr_S_s[0];
+    }
 
     ierr = DMDAVecRestoreArray(E->da_s,S->S_s,&arr_S_s);CHKERRQ(ierr);
     ierr = DMDAVecRestoreArray(E->da_b,S->S,&arr_S_b);CHKERRQ(ierr);
     ierr = DMDAVecRestoreArray(E->da_b,S->dSdxi,&arr_dSdxi_b);CHKERRQ(ierr);
     ierr = DMDAVecRestoreArrayRead(E->da_b,M->xi_b,&arr_xi_b);CHKERRQ(ierr);
 
+    if( invalid ) SETERRQ(PETSC_COMM_WORLD,PETSC_ERR_FP,"Nonfinite surface entropy");
     PetscFunctionReturn(0);
 }
 
