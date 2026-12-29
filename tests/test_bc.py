@@ -312,6 +312,38 @@ def test_flux_restart_preserves_gradient(
             )
 
 
+@pytest.mark.physics_invariant
+@pytest.mark.parametrize(('nodes', 'gap_k'), [(40, 2.44), (80, 4.23)])
+def test_inward_flux_temperature_after_50_years(
+    cached_spider_run, run_spider, tmp_path, nodes, gap_k
+):
+    """Compare two surface estimates on the same profile after 50 years of inward heat."""
+    options = (
+        f'-nstepsmacro 1 -dtmacro 50 -n {nodes} -SURFACE_BC 4 -surface_bc_value -1000 '
+        '-ic_dsdr 1e-5 -PARAM_UTBL 0'
+    )
+    folder = cached_spider_run(overrides=options.split(), name='inward_heat')
+    doc = read_output(folder, 50)
+    _check_top_cell_power(doc, -1000)
+    assert data_si(doc, 'S_b')[0] == data_si(doc, 'S_s')[0]
+
+    # Reconstruct the linear surface on the saved state without advancing time.
+    path = tmp_path / 'inward.json'
+    path.write_bytes((folder / '50.json').read_bytes())
+    restart = f'-nstepsmacro 0 -dtmacro 50 -n {nodes} -SURFACE_BC 1 -PARAM_UTBL 0'
+    linear = run_spider(
+        overrides=(*restart.split(), '-IC_INTERIOR', 2, '-ic_interior_filename', path),
+        name='linear_surface',
+    )
+    ref = read_output(linear, 50)
+    assert doc['step'] == ref['step'] == 1
+    assert float(doc['time_years']) == pytest.approx(50)
+    assert doc['solution'] == ref['solution']
+    gap = data_si(ref, 'temp_b')[0] - data_si(doc, 'temp_b')[0]
+    # Half the last decimal place in the reported temperature difference [K].
+    assert gap == pytest.approx(gap_k, rel=0, abs=0.005)
+
+
 def _surface_restart(
     run_spider, tmp_path, initial, top, below, *, mode=4, offset=0.0, output=None
 ):
@@ -454,6 +486,20 @@ def test_invalid_initial_surface_entropy(run_spider, tmp_path, entropy):
         run_spider(overrides=(*options.split(), '-outputDirectory', tmp_path))
     assert 'TSCustomMonitor' not in str(exc.value)
     assert not list(tmp_path.glob('*.json'))
+
+
+@pytest.mark.physics_invariant
+def test_invalid_gradients_leave_surface_unchanged(c_test):
+    """Reject both an overflowing initial slope and a nonfinite stored slope."""
+    options = (
+        '-options_file tests/opts/blackbody50.opts -n 40 -SURFACE_BC 4 '
+        '-entropy0 1 -ic_surface_entropy 1e307'
+    )
+    result = c_test('test_bc', tuple(options.split()))
+    assert result['initial_fp'] == 1
+    assert result['stored_fp'] == 1
+    assert result['unchanged'] == 1
+    assert result['valid'] == pytest.approx(2, rel=0, abs=0)
 
 
 @pytest.mark.physics_invariant

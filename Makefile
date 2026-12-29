@@ -85,6 +85,7 @@ ${EXNAME} : ${SRC_O}
 # C test executables: thin evaluators linked against the SPIDER objects.
 # The pytest wrappers under tests/ own all assertions.
 TEST_C_SRC = \
+        tests/c/test_bc.c \
         tests/c/test_interp.c \
         tests/c/test_eos.c \
         tests/c/test_eos_composite.c \
