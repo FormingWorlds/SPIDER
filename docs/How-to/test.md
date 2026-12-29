@@ -65,9 +65,9 @@ The suite is organised in four tiers, selected with pytest markers:
 | `unit` | C test executables and Python-side checks | seconds | `pytest -m unit` |
 | `smoke` | Short real `spider` runs with physics checks on the JSON output | tens of seconds | `pytest -m smoke` |
 | `integration` | Full regression cases against frozen expected output | minutes | `pytest -m integration` |
-| `slow` | Long validation runs and cross-implementation checks | up to hours | `pytest -m slow` |
+| `slow` | Reserved for long validation runs; no test has this marker | none | `pytest -m slow` |
 
-Pull-request CI runs the `unit` and `smoke` tiers; the nightly workflow runs `integration` and `slow`.
+Pull-request CI runs the `unit` and `smoke` tiers; the nightly workflow runs `integration` and `slow`. For the comparison with the frozen reference and the restart, run `pytest -m integration`.
 
 ## What the regression tests validate
 
@@ -76,7 +76,7 @@ Pull-request CI runs the `unit` and `smoke` tiers; the nightly workflow runs `in
 | `test_regression.py::test_blackbody50_final_state_matches_frozen_reference` | Core interior dynamics on an Earth-like blackbody planet. The final state is compared against `tests/expected_output/expected_blackbody50.txt`. Check `tests/opts/blackbody50.opts` for the exact configuration. |
 | `test_regression.py::test_external_mesh_run_reproduces_native_aw_reference` | Verifies SPIDER accepts external mesh files and reproduces the native-mesh results. |
 | `test_regression.py::test_restart_from_snapshot_continues_the_run` | Verifies the restart pathway reads back SPIDER's own output and continues the run. |
-| `test_plot_spider_lite.py` | Validates the Python plotting script (`py/plot_spider_lite.py`) end-to-end. |
+| `test_plot_spider_lite.py` | Runs the Python plotting script (`py/plot_spider_lite.py`) on run output. |
 
 For external mesh setup details and file format requirements, see [External Mesh Input](external_mesh_input.md).
 
@@ -102,7 +102,7 @@ The native-mesh regression uses `rtol = atol = 1e-5`; the external-mesh pathway 
 
 ### Plot test fails
 
-The plotting tests check that `py/plot_spider_lite.py` runs end-to-end. If they fail, plot a run manually and see what is going wrong:
+The plotting tests check that `py/plot_spider_lite.py` runs to completion. If they fail, plot a run manually and see what is going wrong:
 
 ```bash
 python py/plot_spider_lite.py -d /path/to/run/output

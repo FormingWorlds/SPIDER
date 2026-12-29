@@ -8,8 +8,10 @@ Set these options when running SPIDER:
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `-MESH_SOURCE` | `int` | `0` (default): internal AW mesh. `1`: read from external file. |
+| `-MESH_SOURCE` | `int` | `0` (default): internal AW mesh. `1`: read from external file (double-precision build only). |
 | `-mesh_external_filename` | `string` | Path to external mesh file (required when `MESH_SOURCE=1`). |
+
+A build with quadruple precision (`__float128`) stops with an error for `-MESH_SOURCE 1`; use the internal mesh there.
 
 ## 2. Prepare the mesh file
 

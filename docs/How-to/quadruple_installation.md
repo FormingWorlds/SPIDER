@@ -2,6 +2,9 @@
 
 Quadruple precision is useful for numerically demanding cases, but it is not the default installation path. To build SPIDER with quadruple precision, you need to install SUNDIALS and PETSc manually with quadruple-precision support first, and then build SPIDER against that installation.
 
+!!! warning "PETSc refuses this configuration"
+    The configure step in section 3 does not work with the PETSc commit below or with the releases 3.19.0 and 3.19.6. PETSc calls these options `--with-sundials2` and `--with-sundials2-dir`, and its SUNDIALS interface accepts double precision only. The steps need a PETSc version that is modified for quadruple precision, and SPIDER does not provide one. Use the [standard installation](installation.md) in double precision.
+
 ## What is different from the standard install?
 
 For quadruple precision:
@@ -98,25 +101,14 @@ make && make install
 
 ## 3. Install PETSc with quadruple precision
 
-Install the pinned snapshot if interested in reproducing previous results. Otherwise, install PETSc 3.19.
+The instructions use this PETSc commit:
 
-=== "Pinned SPIDER-documented commit"
-
-    ```bash
-    cd /somewhere/to/install
-    git clone https://gitlab.com/petsc/petsc -b main petsc-quad
-    cd petsc-quad
-    git checkout 63b725033a15f75ded7183cf5f88ec748e60783b
-    ```
-
-=== "PETSc 3.19"
-
-    ```bash
-    cd /somewhere/to/install
-    git clone https://gitlab.com/petsc/petsc petsc-3.19
-    cd petsc-3.19
-    git checkout v3.19.6
-    ```
+```bash
+cd /somewhere/to/install
+git clone https://gitlab.com/petsc/petsc -b main petsc-quad
+cd petsc-quad
+git checkout 63b725033a15f75ded7183cf5f88ec748e60783b
+```
 
 Configure it against the SUNDIALS installation you just built:
 
