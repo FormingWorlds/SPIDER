@@ -14,6 +14,8 @@ See docs/How-to/build_tests.md for the tier system.
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pytest
 
@@ -136,6 +138,107 @@ def test_prescribed_flux_bounds_surface_entropy(cached_spider_run, nodes, flux):
     linear = cells[0] + 0.5 * (xi[0] - xi[1]) * slope
     assert linear > cells[0] + 0.1  # J kg^-1 K^-1, even on the finer grid
     np.testing.assert_equal(surface, cells[0])
+
+
+def _surface_restart(run_spider, tmp_path, initial, top, below, *, mode=4, offset=0.0):
+    """Restart at two prescribed cell entropies and a surface gradient offset.
+
+    Parameters
+    ----------
+    top, below : float
+        Entropy of the first and all deeper cells, respectively [J/kg/K].
+    offset : float
+        Extra gradient at the surface only [J/kg/K/m].
+    """
+    doc = read_output(initial, 0)
+    gradient, entropy = doc['solution']['subdomain data']
+    assert gradient['description'] == 'dS/dxi'
+    spacing = -np.diff(data_si(doc, 'xi_s'))[0]
+    slope = (top - below) / spacing
+    scale = float(gradient['scaling'])
+    gradient['values'] = ['0'] * len(gradient['values'])
+    gradient['values'][:2] = [str((slope + offset) / scale), str(slope / scale)]
+    entropy['values'] = [str(top / float(entropy['scaling']))]
+    path = tmp_path / 'restart.json'
+    path.write_text(json.dumps(doc))
+    out = run_spider(
+        overrides=(
+            '-IC_INTERIOR',
+            2,
+            '-ic_interior_filename',
+            path,
+            '-nstepsmacro',
+            0,
+            '-SURFACE_BC',
+            mode,
+            '-surface_bc_value',
+            0,
+            '-PARAM_UTBL',
+            0,
+        ),
+        name='surface_restart',
+    )
+    return read_output(out, 0)
+
+
+@pytest.mark.physics_invariant
+@pytest.mark.reference_pinned
+@pytest.mark.parametrize('top,below', [(2600, 1100), (1100, 2600)], ids=['molten', 'solid'])
+def test_last_molten_cell(run_spider, tmp_path, blackbody_short, top, below):
+    """A molten cell over solid rock keeps its entropy at the surface.
+
+    On the uniform mesh the unconstrained face is half a cell spacing
+    above the first centre. The opposite profile retains this linear value.
+    """
+    doc = _surface_restart(run_spider, tmp_path, blackbody_short, top, below)
+    np.testing.assert_allclose(data_si(doc, 'S_s')[:2], [top, below], rtol=1e-12)
+    np.testing.assert_allclose(
+        data_si(doc, 'phi_s')[:2], [top > below, below > top], atol=1e-12
+    )
+    expected = 2600 if top > below else 350
+    assert data_si(doc, 'S_b')[0] == pytest.approx(expected, abs=1e-10)
+    assert data_si(doc, 'Jtot_b')[0] == 0
+    assert atmosphere_si(doc, 'temperature_surface') == pytest.approx(
+        data_si(doc, 'temp_b')[0], rel=1e-12
+    )
+
+
+@pytest.mark.physics_invariant
+def test_grey_body_keeps_linear_surface(run_spider, tmp_path, blackbody_short):
+    """The grey body retains the positive half step of 50 J/kg/K."""
+    doc = _surface_restart(run_spider, tmp_path, blackbody_short, 2600, 2500, mode=1)
+    assert data_si(doc, 'S_b')[0] == pytest.approx(2650, abs=1e-10)
+    assert data_si(doc, 'S_b')[0] > data_si(doc, 'S_s')[0]
+
+
+@pytest.mark.physics_invariant
+@pytest.mark.reference_pinned
+def test_surface_entropy_response_to_gradient(run_spider, tmp_path, blackbody_short):
+    """The one-sided slopes with respect to the stored gradient are h/2 and 0.
+
+    Equal cell entropies isolate the independent surface gradient. A
+    gradient change alone must leave the entropy rates of the cells intact.
+    """
+    step = 1e-5  # J kg^-1 K^-1 m^-1
+    docs = [
+        _surface_restart(run_spider, tmp_path, blackbody_short, 2600, 2600, offset=g)
+        for g in (-step, 0, step)
+    ]
+    half_width = -np.diff(data_si(docs[1], 'xi_b'))[0] / 2
+    nodes = [data_si(doc, 'S_b')[0] for doc in docs]
+    assert nodes[1] == pytest.approx(2600, abs=1e-10)
+    np.testing.assert_allclose(np.diff(nodes) / step, [half_width, 0], rtol=1e-6, atol=0)
+    for doc, g in zip(docs, (-step, 0, step), strict=True):
+        assert data_si(doc, 'dSdxi_b')[0] == pytest.approx(g, abs=1e-18)
+        assert doc['rhs'] == docs[1]['rhs']
+
+
+@pytest.mark.parametrize('offset', [np.nan, np.inf, -np.inf])
+def test_nonfinite_surface_gradient_is_rejected(run_spider, tmp_path, blackbody_short, offset):
+    """A nonfinite restart gradient must not turn into a finite surface entropy."""
+    with pytest.raises(RuntimeError, match='Nonfinite surface entropy'):
+        _surface_restart(run_spider, tmp_path, blackbody_short, 2600, 2600, offset=offset)
+    assert (tmp_path / 'restart.json').is_file()
 
 
 @pytest.mark.physics_invariant
