@@ -63,7 +63,7 @@ $$\alpha = \frac{\rho_s - \rho_l}{\rho \, (T_l - T_s)}$$
 
 $$\left( \frac{dT}{dP} \right)_S = \frac{\alpha T}{C_P \rho}$$
 
-$C_P$ is in J/(kg K) and $\alpha$ in 1/K. Both come from the change across the melting interval, not from the heat capacity or the expansivity of the two phases. These are the values before smoothing: `-matprop_smooth_width` (in units of melt fraction, default 0) blends them with the values of the pure phase near the solidus and the liquidus.
+$C_P$ is in J/(kg K) and $\alpha$ in 1/K. Both come from the change across the melting interval, not from the heat capacity or the expansivity of the two phases. The expression for $\alpha$ is the one that SPIDER evaluates. The exact $-(\partial \ln \rho / \partial T)_P$ of this mixture has $\rho/(\rho_s \rho_l)$ in place of $1/\rho$, a difference of a few per cent. These are the values before smoothing: `-matprop_smooth_width` (in units of melt fraction, default 0) blends them with the values of the pure phase near the solidus and the liquidus.
 
 ### Thermodynamic consistency
 
