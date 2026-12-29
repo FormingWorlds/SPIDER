@@ -45,12 +45,22 @@ Any change to these field names, their units, or their scalings is a breaking ch
 
 ### Surface entropy and restart data
 
-With `-SURFACE_BC 4`, `set_surface_entropy_from_surface_gradient` in `bc.c` limits `S_b[0]` to at most `S_s[0]` (J/kg/K).
-The gradient `dSdxi_b[0]` (J/kg/K/m) is a separate state variable.
-A restart must use the stored gradient even when the surface and cell entropies agree.
-In that case their difference would give zero and lose any positive gradient.
-The default flux boundary sets `Jtot_b[0]` to `surface_bc_value` (W/m²), positive outwards.
-With `-SURFACE_BC_ACC 1` the solver instead seeks a gradient that balances the fluxes.
+On a fixed mesh, restart from the stored gradient `dSdxi_b[0]` (J/kg/K/m).
+With `-SURFACE_BC 4`, the surface entropy `S_b[0]` cannot exceed the top cell entropy `S_s[0]` (J/kg/K).
+Their difference can be zero even when the gradient is positive.
+When PROTEUS remaps the entropy to a new mesh, it reconstructs the surface gradient from the first interior gradient instead.
+
+A positive `-ic_surface_entropy` (J/kg/K) sets the initial gradient.
+For a prescribed flux the entropy limit applies before SPIDER sets the initial volatile inventories.
+PROTEUS passes -1 to leave the gradient from the initial profile or restart intact.
+
+PROTEUS reads `temperature_surface` (K) as `T_magma`, after any thin boundary layer correction to `temp_b[0]`.
+The surface properties can also change the individual fluxes `Jconv_b` and `Jcond_b` (W/m²) that PROTEUS uses to estimate `T_pot`.
+With the default `-SURFACE_BC_ACC 0` and a prescribed flux, `Jtot_b[0]` equals `surface_bc_value` (W/m²), positive outwards.
+
+The optional solver (`-SURFACE_BC_ACC 1`) varies the gradient to balance the fluxes.
+The entropy limit still applies in mode 4.
+The initial steady interior solve can fail to converge, and the [boundary tests](../Validation/bc.md) cover the direct prescription only.
 See [surface entropy](../Explanations/boundary_conditions.md#surface-entropy-for-a-prescribed-flux) and [the example](../Tutorials/first_run.md#check-a-prescribed-flux).
 
 ## External structural mesh

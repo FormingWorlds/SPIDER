@@ -21,7 +21,7 @@ atmosphere.
 | `-time0` | positive scalar | `3.154E7` | s |
 | `-pressure0` | positive scalar | `1.0E7` | Pa |
 | `-volatile0` | positive scalar | `1.0E-10` |  |
-| `-nstepsmacro` | integer |  |  |
+| `-nstepsmacro` | integer |  | Final macro step number. Use 0 for the initial state of a new run. |
 | `-stepmacro` | integer |  |  |
 | `-n` | positive integer | `200` |  |
 | `-MASS_COORDINATES` | flag |  |  |
@@ -42,9 +42,9 @@ atmosphere.
 | `-ic_interior_filename` | string |  |  |
 | `-ic_melt_pressure` | scalar |  |  |
 | `-ic_adiabat_entropy` | scalar |  |  |
-| `-ic_dsdr` | scalar |  |  |
+| `-ic_dsdr` | scalar |  | Initial radial entropy gradient (J/kg/K/m), positive outwards. |
 | `-ic_steady_state_energy` | flag |  |  |
-| `-ic_surface_entropy` | scalar |  |  |
+| `-ic_surface_entropy` | scalar |  | Positive values set the initial surface gradient from this entropy (J/kg/K). Mode 4 limits the surface to the top cell entropy. |
 | `-ic_core_entropy` | scalar |  |  |
 | `-grain` | scalar |  |  |
 | `-HTIDAL` | integer |  |  |
@@ -72,8 +72,8 @@ atmosphere.
 | `-IC_ATMOSPHERE` | integer |  |  |
 | `-ic_atmosphere_filename` | string |  |  |
 | `-SURFACE_BC_ACC` | flag |  |  |
-| `-SURFACE_BC` | integer |  |  |
-| `-surface_bc_value` | scalar |  |  |
+| `-SURFACE_BC` | integer |  | 1 grey body, 2 steam, 3 volatiles, 4 prescribed heat flux, 5 fixed entropy. |
+| `-surface_bc_value` | scalar |  | For mode 4, heat flux (W/m²), positive outwards. |
 | `-PSEUDO_VOLATILES` | flag |  |  |
 | `-emissivity0` | scalar |  |  |
 | `-THERMAL_ESCAPE` | flag |  |  |

@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:description>test: tests/test_bc.py::test_prescribed_flux_bounds_surface_entropy; command: pytest tests/test_bc.py::test_prescribed_flux_bounds_surface_entropy --validation-plots; summary: {"v": 1, "axes": [{"scales": ["linear", "linear"], "categories": [null, null], "lines": [[2, 36.29050632911455, 73.51153846153896, 54.901022395326756, 18.61051606621221, 0.20731708020502992, 0.419949982979233, 0.3136335315921315, 0.10631645138710155], [2, 36.29050632911455, 73.51153846153896, 54.901022395326756, 18.61051606621221, 0.0, 0.0, 0.0, 0.0]], "collections": [], "values": [], "value_scales": [], "patches": [], "images": [], "image_scales": [], "extents": []}]}</dc:description>
+    <dc:description>test: tests/test_bc.py::test_prescribed_flux_bounds_surface_entropy; command: pytest tests/test_bc.py::test_prescribed_flux_bounds_surface_entropy --validation-plots; summary: {"v": 1, "axes": [{"scales": ["linear", "linear"], "categories": [null, null], "lines": [[2, 36.29050632911455, 73.51153846153896, 54.901022395326756, 18.61051606621221, 0.20731708020366568, 0.4199499829796878, 0.31363353159167673, 0.10631645138801105], [2, 36.29050632911455, 73.51153846153896, 54.901022395326756, 18.61051606621221, 0.0, 0.0, 0.0, 0.0]], "collections": [], "values": [], "value_scales": [], "patches": [], "images": [], "image_scales": [], "extents": []}]}</dc:description>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>

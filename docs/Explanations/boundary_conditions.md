@@ -5,43 +5,52 @@ tags:
   - core-mantle boundary
 ---
 
-# SPIDER: model overview
+# Boundary conditions
 
-Here you can find a detailed overview of the SPIDER formulation.
+The surface boundary sets the heat transfer between the mantle and the atmosphere.
+The boundary at the base of the mantle sets how the core cools.
 
 !!! note 
     This model overview is taken from the [notes](https://github.com/FormingWorlds/SPIDER/tree/main/notes/) and contains an extended description of the equations and derivations related to the SPIDER code. It is still **work in progress.** 
 
 ## Surface entropy for a prescribed flux
 
-How does SPIDER get the ground temperature when the atmosphere supplies a heat flux?
+How does SPIDER get the surface temperature when the atmosphere supplies a heat flux?
 
-**Short answer.** With `-SURFACE_BC 4`, SPIDER uses the entropy of the top cell and the gradient at the surface.
-Where the entropy falls towards the surface, SPIDER extends the line to the surface.
-Where it rises, the surface gets the entropy of the top cell.
+**Short answer.** With `-SURFACE_BC 4`, SPIDER limits the surface entropy to the entropy of the top cell.
+The equation of state gives the temperature at surface pressure before any [thin boundary layer correction](#ultra-thin-thermal-boundary-layer-parameterisation).
 
-The surface node is the outer face of the top cell.
-Let $h$ be its cell width in the mesh coordinate $\xi$ (m), which increases outwards.
-The stored gradient $G$ is the derivative of specific entropy with respect to $\xi$ (J/kg/K/m).
-From the cell centre to the surface, the linear change is $D = hG/2$ (J/kg/K).
-For top cell entropy $S_c$, the surface entropy $S_0$ (J/kg/K) is
+The surface lies half a cell above the top cell centre.
+Let $h$ be the cell width in the mesh coordinate $\xi$ (m), which increases outwards.
+SPIDER stores the surface gradient $G = \partial S/\partial \xi$ (J/kg/K/m).
+A straight line from the centre to the surface changes the specific entropy by $D=hG/2$ (J/kg/K).
+With top cell entropy $S_c$, the surface entropy $S_0$ (J/kg/K) is
 
 $$S_0 = S_c + \min(D,0).$$
 
-A stable layer below a molten cell can produce a large positive gradient.
-Extending the line would warm the surface as the lower cell cools, even at constant $S_c$.
-The rule assumes that the top cell mixes.
-The rule does not read the sign of the surface flux.
+### A molten cell above solid rock
+
+On a uniform grid, take a molten top cell at 2600 J/kg/K and a solid cell below at 1100 J/kg/K.
+The line through the centres adds 750 J/kg/K to the top cell value.
+The lower cell could then cool and raise the surface temperature even if the top cell stayed at the same entropy.
+SPIDER uses 2600 J/kg/K at the surface.
+
+### Limits of the approximation
+
+This rule treats the upper half of the cell as mixed where $D>0$, for either sign of the heat flux.
+It is an assumption about the unresolved profile.
+At a positive entropy gradient the mixing length calculation itself gives zero convective diffusivity.
 
 - At $D>0$, the surface entropy changes at the rate of the top cell.
-- At $D<0$, its rate also includes $h/2$ times the rate of change of $G$.
+- At $D<0$ on a fixed mesh, its rate also includes $h/2$ times the rate of change of $G$.
 - At zero the two values agree, but their slopes differ.
 - A nonfinite linear estimate stops the calculation.
 
-The equation of state gives the temperature at surface pressure before any thin boundary layer correction.
-When heat flows into a conductive cell, the surface can be too cold by an amount of first order in the cell width.
+With inward heat, a real conductive profile can rise towards the surface, so the estimate can be too cold.
+At a fixed positive gradient, halving the cell width halves the omitted entropy change.
+The gradient can steepen as heat enters the cell, so this scaling need not hold as the profile evolves.
 
-**Where this is checked.** [The last molten cell](../Validation/bc.md#the-last-molten-cell) and [the gradient](../Validation/bc.md#the-surface-gradient).
+**Where this is checked.** [The last molten cell](../Validation/bc.md#the-last-molten-cell), [the gradient](../Validation/bc.md#the-surface-gradient) and [the two grids](../Validation/bc.md#cell-width-and-heat-balance).
 
 ## Surface radiative-interior flux balance
 

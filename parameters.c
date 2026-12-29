@@ -274,7 +274,7 @@ PetscErrorCode ParametersSetFromOptions(Parameters P)
   P->maxsteps    = 100000000; /* Effectively infinite */
 
   P->nstepsmacro = 2;
-  ierr = PetscOptionsGetInt(NULL,NULL,"-nstepsmacro",&P->nstepsmacro,NULL);CHKERRQ(ierr);
+  ierr = PetscOptionsGetInt(NULL,NULL,"-nstepsmacro",&P->nstepsmacro,NULL);CHKERRQ(ierr); // Final macro step number. Use 0 for the initial state of a new run.
 
   /* initial macro step (starting) */
   /* can also be over-written later if restarting from file */
@@ -405,7 +405,7 @@ PetscErrorCode ParametersSetFromOptions(Parameters P)
 
   /* initial entropy gradient (J/kg/K/m) */
   P->ic_dsdr = -4.6978890285209187e-07;
-  ierr = PetscOptionsGetScalar(NULL,NULL,"-ic_dsdr",&P->ic_dsdr,NULL);CHKERRQ(ierr);
+  ierr = PetscOptionsGetScalar(NULL,NULL,"-ic_dsdr",&P->ic_dsdr,NULL);CHKERRQ(ierr); // Initial radial entropy gradient (J/kg/K/m), positive outwards.
   P->ic_dsdr /= SC->DSDR;
 
   P->ic_steady_state_energy = PETSC_FALSE;
@@ -413,7 +413,7 @@ PetscErrorCode ParametersSetFromOptions(Parameters P)
 
   /* initial entropy at the surface */
   P->ic_surface_entropy = -1;
-  ierr = PetscOptionsGetScalar(NULL,NULL,"-ic_surface_entropy",&P->ic_surface_entropy,NULL);CHKERRQ(ierr);
+  ierr = PetscOptionsGetScalar(NULL,NULL,"-ic_surface_entropy",&P->ic_surface_entropy,NULL);CHKERRQ(ierr); // Positive values set the initial surface gradient from this entropy (J/kg/K). Mode 4 limits the surface to the top cell entropy.
   if( P->ic_surface_entropy > 0.0 ){
     P->ic_surface_entropy /= SC->ENTROPY;
   }
@@ -685,11 +685,11 @@ static PetscErrorCode AtmosphereParametersSetFromOptions( Parameters P, const Sc
     {
         PetscInt  SURFACE_BC = 0;
         PetscBool SURFACE_BCset = PETSC_FALSE;
-        ierr = PetscOptionsGetInt(NULL,NULL,"-SURFACE_BC",&SURFACE_BC,&SURFACE_BCset);CHKERRQ(ierr);
+        ierr = PetscOptionsGetInt(NULL,NULL,"-SURFACE_BC",&SURFACE_BC,&SURFACE_BCset);CHKERRQ(ierr); // 1 grey body, 2 steam, 3 volatiles, 4 prescribed heat flux, 5 fixed entropy.
         if( SURFACE_BCset ) Ap->SURFACE_BC = SURFACE_BC;
     }
     Ap->surface_bc_value = 0.0;
-    ierr = PetscOptionsGetScalar(NULL,NULL,"-surface_bc_value",&Ap->surface_bc_value,NULL);CHKERRQ(ierr);
+    ierr = PetscOptionsGetScalar(NULL,NULL,"-surface_bc_value",&Ap->surface_bc_value,NULL);CHKERRQ(ierr); // For mode 4, heat flux (W/m²), positive outwards.
     switch( Ap->SURFACE_BC ){
     case 1:
         /* SURFACE_BC = MO_ATMOSPHERE_TYPE_GREY_BODY: grey-body

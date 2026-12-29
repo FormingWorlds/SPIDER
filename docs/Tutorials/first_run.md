@@ -25,13 +25,9 @@ To quickly verify output structure:
 ```bash
 ls output
 ```
-You should see text files with radial profiles and time-series data.
-
-Expected signs of success:
-
-- `output` exists and is non-empty.
-- Multiple text files are produced (for example, interior profile and time-series outputs).
-- No PETSc crash/solver error is printed to terminal.
+Look for JSON files such as `0.json` and `100.json`.
+Each file gives the interior profiles at the time in its name, in years.
+Check the terminal for solver errors before you use the output.
 
 ## 2. Make a quick plot
 
@@ -42,9 +38,13 @@ python py/plot_spider_lite.py -d output
 
 The plotting script generates a basic figure of interior profiles from your run output inside the directory `plots/`. 
 
-## Check a prescribed flux
+## 3. Check a prescribed flux { #check-a-prescribed-flux }
 
-Run this example from the SPIDER directory with a positive outward entropy gradient and an inward heat flux.
+Check that the surface can have the same entropy as the top cell even with a positive gradient.
+Run the command from the SPIDER directory.
+The option `-ic_dsdr 1e-5` sets the initial outward entropy gradient to $10^{-5}$ J/kg/K/m.
+The negative flux supplies heat to the mantle.
+With `-nstepsmacro 0`, SPIDER writes the initial state and stops.
 Use a fresh output directory to keep the result separate from the first example.
 
 ```bash
@@ -66,6 +66,7 @@ def first(key):
 assert first("dSdxi_b") > 0
 assert first("S_b") == first("S_s")
 print(f"Surface entropy {first('S_b'):.1f} J/kg/K")
+assert abs(first('Jtot_b') + 1000) < 1e-7
 print(f"Outward flux {first('Jtot_b'):.1f} W/m²")
 PYTHON
 ```
@@ -75,7 +76,7 @@ The positive gradient remains in the output.
 The [surface rule](../Explanations/boundary_conditions.md#surface-entropy-for-a-prescribed-flux) affects the entropy at the surface, while the prescribed flux sets the heat transfer.
 See the [grid comparison](../Validation/bc.md#cell-width-and-heat-balance).
 
-## 3. Next steps
+## 4. Next steps
 
 - Try a different options file in `tests/opts/`.
 - Compare your run output against files in `tests/expected_output/`.

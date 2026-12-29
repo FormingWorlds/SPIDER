@@ -31,9 +31,9 @@ Tests in the `unit` tier drive the small C test executables in `tests/c` (`make 
 | Structure and mesh | [mesh.c](mesh.md) | Pressure profile matches Adams-Williamson closed form | `tests/test_mesh.py::test_pressure_profile_matches_adams_williamson_closed_form` | Analytical limit | smoke |
 | Energy transport and time stepping | [bc.c](bc.md) | Constant-entropy BC pins the initial surface | `tests/test_bc.py::test_constant_entropy_bc_pins_the_initial_surface` | Analytical identity | smoke |
 | Energy transport and time stepping | [bc.c](bc.md) | Prescribed-flux BC echoes value and inverts emissivity | `tests/test_bc.py::test_prescribed_flux_bc_echoes_value_and_inverts_emissivity` | Analytical identity | smoke |
-| Energy transport and time stepping | [bc.c](bc.md) | The last molten cell | `tests/test_bc.py::test_last_molten_cell` | Aragog surface entropy | smoke |
-| Energy transport and time stepping | [bc.c](bc.md) | The surface gradient | `tests/test_bc.py::test_surface_entropy_response_to_gradient` | One-sided slopes | smoke |
-| Energy transport and time stepping | [bc.c](bc.md) | Cell width and heat balance | `tests/test_bc.py::test_prescribed_flux_bounds_surface_entropy` | Shell heat balance | smoke |
+| Energy transport and time stepping | [bc.c](bc.md) | Surface entropy for a molten cell over solid rock | `tests/test_bc.py::test_last_molten_cell` | Analytical half step and Aragog | smoke |
+| Energy transport and time stepping | [bc.c](bc.md) | Surface entropy on either side of zero gradient | `tests/test_bc.py::test_surface_entropy_response_to_gradient` | Analytical slopes | smoke |
+| Energy transport and time stepping | [bc.c](bc.md) | Entropy excess on two grids and power through the top cell | `tests/test_bc.py::test_prescribed_flux_bounds_surface_entropy` | Shell heat balance | smoke |
 | Energy transport and time stepping | [energy.c](energy.md) | Disabled transport mechanisms carry zero flux | `tests/test_energy.py::test_disabled_transport_mechanisms_carry_zero_flux` | Analytical limit | smoke |
 | Energy transport and time stepping | [energy.c](energy.md) | Radiogenic heating pins two isotope decay | `tests/test_energy.py::test_radiogenic_heating_pins_two_isotope_decay` | Analytical limit | smoke |
 | Energy transport and time stepping | [energy.c](energy.md) | Steady-state IC balances interior and surface | `tests/test_energy.py::test_steady_state_ic_balances_interior_and_surface` | Analytical limit | smoke |

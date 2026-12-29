@@ -124,25 +124,29 @@ def _entropy_figure(x, reference, result, xlabel, ylabel, label, *, markers=Fals
     return fig
 
 
+def _check_top_cell_power(doc, flux):
+    """Check prescribed flux [W/m²] and the first shell heat balance [W]."""
+    assert atmosphere_si(doc, 'Fatm') == pytest.approx(flux, rel=1e-10)
+    assert data_si(doc, 'Jtot_b')[0] == pytest.approx(flux, rel=1e-10)
+    power = data_si(doc, 'Etot_b')
+    assert power[0] == pytest.approx(data_si(doc, 'area_b')[0] * flux, rel=1e-10)
+    # First cell in rhs.c, without its internal heat source, in W.
+    rate = data_si(doc, 'dSdt_s')[0] - data_si(doc, 'Htot_s')[0] / data_si(doc, 'temp_s')[0]
+    net = data_si(doc, 'capacitance_s')[0] * rate
+    assert net == pytest.approx(power[1] - power[0], rel=1e-10)
+
+
 def _surface_excess(cached_spider_run, nodes, flux):
-    """Check shell power and return width [m] and both entropy excesses [J/kg/K]."""
+    """Compare initial states with the same gradient and no thin boundary layer."""
     gradient = 1e-5  # J kg^-1 K^-1 m^-1, opposite to the blackbody50 gradient
-    outdir = cached_spider_run(
-        overrides=(
-            '-nstepsmacro',
-            0,
-            '-n',
-            nodes,
-            '-SURFACE_BC',
-            4,
-            '-surface_bc_value',
-            flux,
-            '-ic_dsdr',
-            gradient,
-        ),
-        name='prescribed_flux_entropy',
-    )
-    doc = read_output(outdir, 0)
+    common = f'-nstepsmacro 0 -n {nodes} -ic_dsdr {gradient} -PARAM_UTBL 0'
+    options = f'{common} -SURFACE_BC 4 -surface_bc_value {flux}'
+    doc = read_output(cached_spider_run(overrides=options.split(), name='bound'), 0)
+    # The grey body uses the linear estimate at the same initial cell entropies.
+    control = f'{common} -SURFACE_BC 1'
+    ref = read_output(cached_spider_run(overrides=control.split(), name='linear'), 0)
+    assert doc['solution'] == ref['solution']
+    _check_top_cell_power(doc, flux)
     xi = data_si(doc, 'xi_b')  # m
     cells = data_si(doc, 'S_s')  # J kg^-1 K^-1
     surface = data_si(doc, 'S_b')[0]
@@ -152,16 +156,17 @@ def _surface_excess(cached_spider_run, nodes, flux):
     # SI conversion and the JSON round trip account for the tolerance.
     assert cells[0] == pytest.approx(2600, rel=1e-10)
     assert slope * data_si(doc, 'dxidr_b')[0] == pytest.approx(gradient, rel=1e-10)
-    assert atmosphere_si(doc, 'Fatm') == pytest.approx(flux, rel=1e-10)
-    assert data_si(doc, 'Jtot_b')[0] == pytest.approx(flux, rel=1e-10)
-    linear = cells[0] + 0.5 * (xi[0] - xi[1]) * slope
+    linear = data_si(ref, 'S_b')[0]
+    assert linear == pytest.approx(cells[0] + 0.5 * (xi[0] - xi[1]) * slope, abs=1e-10)
     assert linear > cells[0] + 0.1  # J kg^-1 K^-1, even on the finer grid
     np.testing.assert_equal(surface, cells[0])
-    power = data_si(doc, 'Etot_b')  # W
-    assert power[0] == pytest.approx(data_si(doc, 'area_b')[0] * flux, rel=1e-10)
-    rate = data_si(doc, 'dSdt_s')[0] - data_si(doc, 'Htot_s')[0] / data_si(doc, 'temp_s')[0]
-    net = data_si(doc, 'capacitance_s')[0] * rate
-    assert net == pytest.approx(power[1] - power[0], rel=1e-10)
+    for state in (doc, ref):
+        assert atmosphere_si(state, 'temperature_surface') == pytest.approx(
+            data_si(state, 'temp_b')[0], rel=1e-12
+        )
+    gap = data_si(ref, 'temp_b')[0] - data_si(doc, 'temp_b')[0]
+    # Compare at the precision of the temperatures quoted in the guide [K].
+    assert gap == pytest.approx({40: 0.58, 80: 0.29}[nodes], abs=0.005)
     return xi[0] - xi[1], linear - cells[0], surface - cells[0]
 
 
@@ -204,7 +209,7 @@ def test_initial_surface_entropy_and_co2_inventory(run_spider, requested, surfac
     Before any reaction, all of the initial CO2 must be in physical reservoirs.
     """
     options = (
-        f'-nstepsmacro 0 -n 40 -SURFACE_BC 4 -surface_bc_value 1000 '
+        '-nstepsmacro 0 -n 40 -SURFACE_BC 4 -surface_bc_value 1000 '
         f'-ic_surface_entropy {requested} -CO2_initial_atmos_pressure 1e8'
     )
     folder = run_spider('reaction.opts', overrides=options.split(), name='initial_surface')
@@ -218,40 +223,64 @@ def test_initial_surface_entropy_and_co2_inventory(run_spider, requested, surfac
     initial = field_si(co2['initial_kg'])[0]
     assert initial > 0
     assert field_si(co2['physical_kg'])[0] == pytest.approx(initial, rel=1e-10)
+    log = (folder / 'spider_stdout.log').read_text()
+    assert ('-ic_surface_entropy exceeds the top cell entropy' in log) == (requested > surface)
 
 
 @pytest.mark.physics_invariant
-def test_limited_surface_follows_top_cell(cached_spider_run):
-    """Over one year the surface follows the cell while the gradient evolves."""
-    folder = cached_spider_run(
-        overrides=(
-            '-nstepsmacro',
-            1,
-            '-dtmacro',
-            1,
-            '-n',
-            40,
-            '-SURFACE_BC',
-            4,
-            '-surface_bc_value',
-            1000,
-            '-ic_dsdr',
-            1e-5,
-            '-PARAM_UTBL',
-            0,
-        ),
-        name='surface_rate',
+@pytest.mark.parametrize('flux', [-1000, 1000], ids=['inward', 'outward'])
+def test_limited_surface_follows_top_cell(cached_spider_run, flux):
+    """The surface tracks the cell as the gradient grows or decays over one year."""
+    options = (
+        f'-nstepsmacro 1 -dtmacro 1 -n 40 -SURFACE_BC 4 -surface_bc_value {flux} '
+        '-ic_dsdr 1e-5 -PARAM_UTBL 0'
     )
+    folder = cached_spider_run(overrides=options.split(), name='surface_rate')
     docs = [read_output(folder, t) for t in (0, 1)]
+    assert docs[1]['step'] == 1
+    assert float(docs[1]['time_years']) == pytest.approx(1)
     cells = [data_si(doc, 'S_s')[0] for doc in docs]
-    nodes = [data_si(doc, 'S_b')[0] for doc in docs]
+    surface = [data_si(doc, 'S_b')[0] for doc in docs]
     slopes = [data_si(doc, 'dSdxi_b')[0] for doc in docs]
-    assert 0 < slopes[1] < slopes[0]
-    assert cells[1] < cells[0]
-    np.testing.assert_equal(np.diff(nodes), np.diff(cells))
+    assert min(slopes) > 0
+    assert (slopes[1] - slopes[0]) * flux < 0
+    assert (cells[1] - cells[0]) * flux < 0
+    np.testing.assert_equal(surface, cells)
     for doc in docs:
+        _check_top_cell_power(doc, flux)
         rates = doc['rhs']['subdomain data'][0]['values']
-        assert float(rates[0]) == float(rates[1]) < 0
+        assert float(rates[0]) == float(rates[1])
+        assert float(rates[0]) * flux < 0
+
+
+@pytest.mark.physics_invariant
+def test_inward_flux_restart_preserves_gradient(cached_spider_run, run_spider, tmp_path):
+    """Resume after 50 years of inward heat on a fixed mesh with a positive gradient."""
+    options = (
+        '-nstepsmacro 2 -dtmacro 50 -n 40 -SURFACE_BC 4 -surface_bc_value -1000 '
+        '-ic_dsdr 1e-5 -PARAM_UTBL 0'
+    )
+    direct = cached_spider_run(overrides=options.split(), name='inward')
+    initial = data_si(read_output(direct, 0), 'dSdxi_b')[0]
+    path = tmp_path / 'inward heat.json'
+    path.write_bytes((direct / '50.json').read_bytes())
+    resumed = run_spider(
+        overrides=(*options.split(), '-IC_INTERIOR', 2, '-ic_interior_filename', path),
+        name='inward_restart',
+    )
+    for year in (50, 100):
+        doc = read_output(resumed, year)
+        ref = read_output(direct, year)
+        assert doc['step'] == ref['step'] == year // 50
+        assert float(doc['time_years']) == pytest.approx(year)
+        assert data_si(doc, 'S_b')[0] == data_si(doc, 'S_s')[0]
+        assert data_si(doc, 'dSdxi_b')[0] > initial
+        _check_top_cell_power(doc, -1000)
+        # Compare the cell and surface states to the native mesh regression tolerance.
+        for key in ('S_s', 'dSdxi_b', 'temp_b'):
+            np.testing.assert_allclose(
+                data_si(doc, key), data_si(ref, key), rtol=1e-5, atol=1e-12
+            )
 
 
 def _surface_restart(run_spider, tmp_path, initial, top, below, *, mode=4, offset=0.0):
@@ -275,21 +304,9 @@ def _surface_restart(run_spider, tmp_path, initial, top, below, *, mode=4, offse
     entropy['values'] = [str(top / float(entropy['scaling']))]
     path = tmp_path / 'restart.json'
     path.write_text(json.dumps(doc))
+    options = f'-nstepsmacro 0 -SURFACE_BC {mode} -surface_bc_value 0 -PARAM_UTBL 0'
     out = run_spider(
-        overrides=(
-            '-IC_INTERIOR',
-            2,
-            '-ic_interior_filename',
-            path,
-            '-nstepsmacro',
-            0,
-            '-SURFACE_BC',
-            mode,
-            '-surface_bc_value',
-            0,
-            '-PARAM_UTBL',
-            0,
-        ),
+        overrides=('-IC_INTERIOR', 2, '-ic_interior_filename', path, *options.split()),
         name='surface_restart',
     )
     return read_output(out, 0)
@@ -298,12 +315,13 @@ def _surface_restart(run_spider, tmp_path, initial, top, below, *, mode=4, offse
 @pytest.mark.physics_invariant
 @pytest.mark.reference_pinned
 def test_last_molten_cell(run_spider, tmp_path, blackbody_short, validation_plot):
-    """Compare both orders with Aragog top_node_entropy on a uniform grid.
+    """Compare both orders with the half step limited by the top cell.
 
-    For a unit spacing ratio with no lower bound, the half step is
-    half the cell difference when negative and zero otherwise.
+    The Aragog top_node_entropy source linked in docs/Validation/bc.md
+    takes the lower cell first. For spacing ratio 1 and no table edges,
+    a linear rise of 750 J/kg/K vanishes and a fall of 750 remains.
     """
-    expected = [350, 2600]  # J/kg/K, Aragog with S_min = -inf
+    expected = [350, 2600]  # J/kg/K for a solid and a molten top cell
     results = []
     for top, below in [(1100, 2600), (2600, 1100)]:
         doc = _surface_restart(run_spider, tmp_path, blackbody_short, top, below)
@@ -327,7 +345,7 @@ def test_last_molten_cell(run_spider, tmp_path, blackbody_short, validation_plot
             results,
             'Top cell entropy [J kg$^{-1}$ K$^{-1}$]',
             'Surface entropy [J kg$^{-1}$ K$^{-1}$]',
-            'Aragog',
+            'Bounded half step',
             markers=True,
         )
 
@@ -335,9 +353,10 @@ def test_last_molten_cell(run_spider, tmp_path, blackbody_short, validation_plot
 
 
 @pytest.mark.physics_invariant
-def test_grey_body_keeps_linear_surface(run_spider, tmp_path, blackbody_short):
-    """The grey body retains the positive half step of 50 J/kg/K."""
-    doc = _surface_restart(run_spider, tmp_path, blackbody_short, 2600, 2500, mode=1)
+@pytest.mark.parametrize('mode', [1, 2, 3, 5], ids=['grey', 'steam', 'volatiles', 'entropy'])
+def test_other_boundaries_keep_linear_surface(run_spider, tmp_path, blackbody_short, mode):
+    """Only the prescribed flux limits the positive half step of 50 J/kg/K."""
+    doc = _surface_restart(run_spider, tmp_path, blackbody_short, 2600, 2500, mode=mode)
     assert data_si(doc, 'S_b')[0] == pytest.approx(2650, abs=1e-10)
     assert data_si(doc, 'S_b')[0] > data_si(doc, 'S_s')[0]
 
@@ -353,24 +372,25 @@ def test_surface_entropy_response_to_gradient(
     gradient change alone must leave the entropy rates of the cells intact.
     """
     step = 1e-5  # J kg^-1 K^-1 m^-1
+    gradients = step * np.array([-1, 0, 1])
     docs = [
         _surface_restart(run_spider, tmp_path, blackbody_short, 2600, 2600, offset=g)
-        for g in (-step, 0, step)
+        for g in gradients
     ]
     half_width = -np.diff(data_si(docs[1], 'xi_b'))[0] / 2
-    nodes = [data_si(doc, 'S_b')[0] for doc in docs]
-    assert nodes[1] == pytest.approx(2600, abs=1e-10)
-    np.testing.assert_allclose(np.diff(nodes) / step, [half_width, 0], rtol=1e-6, atol=0)
-    for doc, g in zip(docs, (-step, 0, step), strict=True):
+    surface = [data_si(doc, 'S_b')[0] for doc in docs]
+    assert surface[1] == pytest.approx(2600, abs=1e-10)
+    np.testing.assert_allclose(np.diff(surface) / step, [half_width, 0], rtol=1e-6, atol=0)
+    for doc, g in zip(docs, gradients, strict=True):
         assert data_si(doc, 'dSdxi_b')[0] == pytest.approx(g, abs=1e-18)
         assert doc['rhs'] == docs[1]['rhs']
 
     def figure():
-        delta = np.array([-step, 0, step]) * half_width
+        delta = gradients * half_width
         return _entropy_figure(
             delta,
             delta,
-            np.array(nodes) - nodes[1],
+            np.array(surface) - surface[1],
             'Linear half step [J kg$^{-1}$ K$^{-1}$]',
             'Entropy change [J kg$^{-1}$ K$^{-1}$]',
             'Linear extrapolation',
@@ -382,11 +402,13 @@ def test_surface_entropy_response_to_gradient(
 @pytest.mark.parametrize('offset', [np.nan, np.inf, -np.inf])
 def test_nonfinite_surface_gradient_is_rejected(run_spider, tmp_path, blackbody_short, offset):
     """A nonfinite restart gradient must not turn into a finite surface entropy."""
+    # The run fixture creates a sibling output directory for each call.
+    before = set(tmp_path.parent.glob('surface_restart[0-9]*'))
     with pytest.raises(RuntimeError, match='Nonfinite surface entropy'):
         _surface_restart(run_spider, tmp_path, blackbody_short, 2600, 2600, offset=offset)
-    stored = json.loads((tmp_path / 'restart.json').read_text())
-    value = stored['solution']['subdomain data'][0]['values'][0]
-    np.testing.assert_equal(float(value), offset)
+    created = set(tmp_path.parent.glob('surface_restart[0-9]*')) - before
+    assert len(created) == 1
+    assert not list(created.pop().glob('*.json'))
 
 
 @pytest.mark.physics_invariant
