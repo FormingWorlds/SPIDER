@@ -3,7 +3,7 @@
 
 SPIDER is configured entirely through PETSc-style options (one
 ``-name value`` per line in an options file, or the same flags on the
-command line). ``parameters.c`` reads every option with a fixed name, so
+command line). ``parameters.c`` reads the options with a fixed name, so
 this script extracts every literal option registration
 (``PetscOptionsGet*("-name", ..., default, ...)`` together with any
 same-line unit comment) and writes a markdown reference table.
@@ -12,7 +12,8 @@ Options whose names are composed at runtime from a prefix (per-phase
 EOS options such as ``-melt_TYPE``, per-radionuclide options such as
 ``-al26_t0``, and per-volatile options) cannot be extracted statically;
 the page documents those families in a hand-maintained epilogue kept in
-this script.
+this script, together with ``-matprop_smooth_width`` of
+``eos_composite.c``.
 
 Usage
 -----
@@ -117,6 +118,10 @@ and of its reference viscosity;
 [Material properties](../Explanations/material_properties.md#compositionally-dependent-viscosity)
 gives the law. The fixed options `-Mg_Si0` and `-Mg_Si1` do not change the
 viscosity.
+
+With two phases, `-matprop_smooth_width` (in units of melt fraction,
+default 0) sets the width over which the properties of the mixture blend
+into those of the pure phase at the solidus and at the liquidus.
 
 ### Per-radionuclide heating
 

@@ -137,6 +137,10 @@ and of its reference viscosity;
 gives the law. The fixed options `-Mg_Si0` and `-Mg_Si1` do not change the
 viscosity.
 
+With two phases, `-matprop_smooth_width` (in units of melt fraction,
+default 0) sets the width over which the properties of the mixture blend
+into those of the pure phase at the solidus and at the liquidus.
+
 ### Per-radionuclide heating
 
 `-radionuclide_names <name,...>` declares the heat sources; each
