@@ -2,7 +2,7 @@ static char help[] =
 "SPIDER. Magma ocean timestepper\n\
 -n : specify the number of staggered points\n\
 -monitor : use custom monitor to dump output\n\
--nstepsmacro : specify the number of macro (output dump) steps\n\
+-nstepsmacro : specify the final macro step number\n\
 -dtmacro : specify the macro (output dump) time step, in years\n\
 See example input files in examples/ for many more available options\n\
 ";
@@ -121,7 +121,7 @@ int main(int argc, char ** argv)
        pausing to optionally produce output before updating the "final" time
        and proceeding again */
 
-    ierr = PetscPrintf(PETSC_COMM_WORLD,"*** Starting at t0 = %f, Will perform %D macro (output) steps of length %f = %f years\n",
+    ierr = PetscPrintf(PETSC_COMM_WORLD,"*** Starting at t0 = %f, final macro step %D, step length %f = %f years\n",
         P->t0,P->nstepsmacro,(double) P->dtmacro, (double) (P->dtmacro*(*P->scaling_constants).TIMEYRS) );CHKERRQ(ierr);
     time = P->t0;
     ierr = TSSetTime(ts,time);CHKERRQ(ierr);

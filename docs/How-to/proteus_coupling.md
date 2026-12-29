@@ -45,12 +45,15 @@ Any change to these field names, their units, or their scalings is a breaking ch
 
 ### Surface entropy and restart data
 
-On a fixed mesh, restart from the stored gradient `dSdxi_b[0]` (J/kg/K/m).
 With `-SURFACE_BC 4`, the surface entropy `S_b[0]` cannot exceed the top cell entropy `S_s[0]` (J/kg/K).
 Their difference can be zero even when the gradient is positive.
+A restart that reconstructs the gradient from this difference loses the slope.
+On a fixed mesh, use the first value in `solution["subdomain data"][0]["values"]`.
+Multiply by the `scaling` of that field to get the gradient in J/kg/K/m.
+The field `data.dSdxi_b` reports the gradient for diagnostics.
 When PROTEUS remaps the entropy to a new mesh, it reconstructs the surface gradient from the first interior gradient instead.
 
-A positive `-ic_surface_entropy` (J/kg/K) sets the initial gradient.
+A positive `-ic_surface_entropy` (J/kg/K) sets the initial gradient even on a restart.
 For a prescribed flux the entropy limit applies before SPIDER sets the initial volatile inventories.
 PROTEUS passes -1 to leave the gradient from the initial profile or restart intact.
 
@@ -58,9 +61,16 @@ PROTEUS reads `temperature_surface` (K) as `T_magma`, after any thin boundary la
 The surface properties can also change the individual fluxes `Jconv_b` and `Jcond_b` (W/m²) that PROTEUS uses to estimate `T_pot`.
 With the default `-SURFACE_BC_ACC 0` and a prescribed flux, `Jtot_b[0]` equals `surface_bc_value` (W/m²), positive outwards.
 
-The optional solver (`-SURFACE_BC_ACC 1`) varies the gradient to balance the fluxes.
-The entropy limit still applies in mode 4.
-The initial steady interior solve can fail to converge, and the [boundary tests](../Validation/bc.md) cover the direct prescription only.
+PROTEUS leaves `-SURFACE_BC_ACC` at its default.
+For a standalone run, prefer the direct prescription.
+With `-SURFACE_BC_ACC 1`, SPIDER varies the gradient to balance the fluxes.
+Either the interior or the surface solve can fail to converge.
+With `-SURFACE_BC 4`, the entropy limit still applies.
+SPIDER rejects a final surface flux error above $\max(1,10^{-9}|F|)$ in W/m², where $F$ is the prescribed flux in W/m².
+For a small inward flux the absolute tolerance can admit an outward flux.
+Even a small residual does not establish that the interior entropies are physical.
+The optional solve can change the surface temperature after SPIDER sets the initial volatile inventories.
+Check the volatile masses in the first output against their initial values.
 See [surface entropy](../Explanations/boundary_conditions.md#surface-entropy-for-a-prescribed-flux) and [the example](../Tutorials/first_run.md#check-a-prescribed-flux).
 
 ## External structural mesh

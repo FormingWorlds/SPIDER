@@ -44,7 +44,7 @@ atmosphere.
 | `-ic_adiabat_entropy` | scalar |  |  |
 | `-ic_dsdr` | scalar |  | Initial radial entropy gradient (J/kg/K/m), positive outwards. |
 | `-ic_steady_state_energy` | flag |  |  |
-| `-ic_surface_entropy` | scalar |  | Positive values set the initial surface gradient from this entropy (J/kg/K). Mode 4 limits the surface to the top cell entropy. |
+| `-ic_surface_entropy` | scalar |  | Positive values set the initial surface gradient from this entropy (J/kg/K). With -SURFACE_BC 4 the surface entropy cannot exceed the top cell entropy. |
 | `-ic_core_entropy` | scalar |  |  |
 | `-grain` | scalar |  |  |
 | `-HTIDAL` | integer |  |  |
@@ -73,7 +73,7 @@ atmosphere.
 | `-ic_atmosphere_filename` | string |  |  |
 | `-SURFACE_BC_ACC` | flag |  |  |
 | `-SURFACE_BC` | integer |  | 1 grey body, 2 steam, 3 volatiles, 4 prescribed heat flux, 5 fixed entropy. |
-| `-surface_bc_value` | scalar |  | For mode 4, heat flux (W/m²), positive outwards. |
+| `-surface_bc_value` | scalar |  | With -SURFACE_BC 4, heat flux (W/m²), positive outwards. |
 | `-PSEUDO_VOLATILES` | flag |  |  |
 | `-emissivity0` | scalar |  |  |
 | `-THERMAL_ESCAPE` | flag |  |  |

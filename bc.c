@@ -264,60 +264,70 @@ PetscErrorCode set_cmb_entropy_from_cmb_gradient( Ctx *E )
 
 static PetscErrorCode set_surface_entropy( Ctx *E, PetscBool initialise_gradient )
 {
-    PetscErrorCode     ierr;
-    Mesh               *M = &E->mesh;
-    Solution           *S = &E->solution;
-    Parameters const   P = E->parameters;
-    const PetscScalar  *arr_S_s, *arr_xi_b;
-    PetscScalar        *arr_dSdxi_b, *arr_S_b;
-    PetscBool          invalid = PETSC_FALSE, limited = PETSC_FALSE;
+    PetscErrorCode    ierr;
+    Solution          *S = &E->solution;
+    Parameters const  P = E->parameters;
+    const PetscInt    nodes[2] = {0, 1};
+    PetscScalar       cell, surface, gradient, xi[2];
 
     PetscFunctionBeginUser;
-    ierr = DMDAVecGetArrayRead(E->da_s,S->S_s,&arr_S_s);CHKERRQ(ierr);
-    ierr = DMDAVecGetArray(E->da_b,S->S,&arr_S_b);CHKERRQ(ierr);
-    ierr = DMDAVecGetArray(E->da_b,S->dSdxi,&arr_dSdxi_b);CHKERRQ(ierr);
-    ierr = DMDAVecGetArrayRead(E->da_b,M->xi_b,&arr_xi_b);CHKERRQ(ierr);
+    ierr = VecGetValues(S->S_s,1,nodes,&cell);CHKERRQ(ierr);
+    ierr = VecGetValues(E->mesh.xi_b,2,nodes,xi);CHKERRQ(ierr);
 
     if( initialise_gradient ){
         /* The input sets the stored gradient even when the surface value is limited. */
-        arr_S_b[0] = P->ic_surface_entropy;
-        arr_dSdxi_b[0] = arr_S_b[0] - arr_S_s[0];
-        arr_dSdxi_b[0] /= -0.5 * (arr_xi_b[1] - arr_xi_b[0]);
+        surface = P->ic_surface_entropy;
+        gradient = surface - cell;
+        gradient /= -0.5 * (xi[1] - xi[0]);
+        if( PetscIsInfOrNanScalar(gradient) ){
+            SETERRQ(PETSC_COMM_WORLD,PETSC_ERR_FP,"Nonfinite initial surface gradient");
+        }
+        ierr = VecSetValue(S->dSdxi,0,gradient,INSERT_VALUES);CHKERRQ(ierr);
+        ierr = VecAssemblyBegin(S->dSdxi);CHKERRQ(ierr);
+        ierr = VecAssemblyEnd(S->dSdxi);CHKERRQ(ierr);
     }
     else{
-        arr_S_b[0] = -arr_dSdxi_b[0] * 0.5 * (arr_xi_b[1] - arr_xi_b[0]);
-        arr_S_b[0] += arr_S_s[0];
+        ierr = VecGetValues(S->dSdxi,1,nodes,&gradient);CHKERRQ(ierr);
+        surface = -gradient * 0.5 * (xi[1] - xi[0]);
+        surface += cell;
     }
+
     if( P->atmosphere_parameters->SURFACE_BC == MO_ATMOSPHERE_TYPE_HEAT_FLUX ){
-        /* Use the same entropy for the initial volatile inventory and the time steps. */
-        invalid = PetscIsInfOrNanScalar(arr_S_b[0]);
-        if( !invalid && arr_S_b[0] > arr_S_s[0] ){
-            arr_S_b[0] = arr_S_s[0];
-            limited = PETSC_TRUE;
+        /* Assume a mixed upper half cell when linear extrapolation exceeds the cell entropy. */
+        if( PetscIsInfOrNanScalar(surface) || PetscIsInfOrNanScalar(cell) ){
+            SETERRQ(PETSC_COMM_WORLD,PETSC_ERR_FP,"Nonfinite surface entropy");
+        }
+        if( surface > cell ){
+            surface = cell;
+            if( initialise_gradient ){
+                ierr = PetscPrintf(PETSC_COMM_WORLD,"WARNING: -ic_surface_entropy exceeds the top cell entropy. "
+                                   "With -SURFACE_BC 4 it sets only the initial gradient.\n");CHKERRQ(ierr);
+            }
         }
     }
 
-    ierr = DMDAVecRestoreArrayRead(E->da_s,S->S_s,&arr_S_s);CHKERRQ(ierr);
-    ierr = DMDAVecRestoreArray(E->da_b,S->S,&arr_S_b);CHKERRQ(ierr);
-    ierr = DMDAVecRestoreArray(E->da_b,S->dSdxi,&arr_dSdxi_b);CHKERRQ(ierr);
-    ierr = DMDAVecRestoreArrayRead(E->da_b,M->xi_b,&arr_xi_b);CHKERRQ(ierr);
-
-    if( invalid ) SETERRQ(PETSC_COMM_WORLD,PETSC_ERR_FP,"Nonfinite surface entropy");
-    if( initialise_gradient && limited ){
-        ierr = PetscPrintf(PETSC_COMM_WORLD,"WARNING: -ic_surface_entropy exceeds the top cell entropy. "
-                           "With -SURFACE_BC 4 it sets only the initial gradient.\n");CHKERRQ(ierr);
-    }
+    ierr = VecSetValue(S->S,0,surface,INSERT_VALUES);CHKERRQ(ierr);
+    ierr = VecAssemblyBegin(S->S);CHKERRQ(ierr);
+    ierr = VecAssemblyEnd(S->S);CHKERRQ(ierr);
     PetscFunctionReturn(0);
 }
 
 PetscErrorCode set_surface_entropy_constant( Ctx *E )
 {
-    return set_surface_entropy( E, PETSC_TRUE );
+    PetscErrorCode ierr;
+
+    PetscFunctionBeginUser;
+    ierr = set_surface_entropy( E, PETSC_TRUE );CHKERRQ(ierr);
+    PetscFunctionReturn(0);
 }
 
 PetscErrorCode set_surface_entropy_from_surface_gradient( Ctx *E )
 {
-    return set_surface_entropy( E, PETSC_FALSE );
+    PetscErrorCode ierr;
+
+    PetscFunctionBeginUser;
+    ierr = set_surface_entropy( E, PETSC_FALSE );CHKERRQ(ierr);
+    PetscFunctionReturn(0);
 }
 
 PetscErrorCode get_dpdts_from_lookup( Ctx *E )

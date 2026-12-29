@@ -264,28 +264,47 @@ def test_limited_surface_follows_top_cell(cached_spider_run, flux):
 
 
 @pytest.mark.physics_invariant
-def test_inward_flux_restart_preserves_gradient(cached_spider_run, run_spider, tmp_path):
-    """Resume after 50 years of inward heat on a fixed mesh with a positive gradient."""
+@pytest.mark.parametrize(
+    ('flux', 'gradient', 'step'),
+    [(-1000, 1e-5, 50), (100000, 1e-6, 25)],
+    ids=['inward', 'outward'],
+)
+def test_flux_restart_preserves_gradient(
+    cached_spider_run, run_spider, tmp_path, flux, gradient, step
+):
+    """Restart with the surface limit active or after the gradient changes sign."""
     options = (
-        '-nstepsmacro 2 -dtmacro 50 -n 40 -SURFACE_BC 4 -surface_bc_value -1000 '
-        '-ic_dsdr 1e-5 -PARAM_UTBL 0'
+        f'-nstepsmacro 2 -dtmacro {step} -n 40 -SURFACE_BC 4 -surface_bc_value {flux} '
+        f'-ic_dsdr {gradient} -PARAM_UTBL 0'
     )
-    direct = cached_spider_run(overrides=options.split(), name='inward')
-    initial = data_si(read_output(direct, 0), 'dSdxi_b')[0]
-    path = tmp_path / 'inward heat.json'
-    path.write_bytes((direct / '50.json').read_bytes())
+    direct = cached_spider_run(overrides=options.split(), name='gradient')
+    start = read_output(direct, 0)
+    initial = data_si(start, 'dSdxi_b')[0]
+    assert initial > 0
+    assert data_si(start, 'S_b')[0] == data_si(start, 'S_s')[0]
+    path = tmp_path / 'surface gradient.json'
+    path.write_bytes((direct / f'{step}.json').read_bytes())
     resumed = run_spider(
         overrides=(*options.split(), '-IC_INTERIOR', 2, '-ic_interior_filename', path),
-        name='inward_restart',
+        name='gradient_restart',
     )
-    for year in (50, 100):
+    for year in (step, 2 * step):
         doc = read_output(resumed, year)
         ref = read_output(direct, year)
-        assert doc['step'] == ref['step'] == year // 50
+        assert doc['step'] == ref['step'] == year // step
         assert float(doc['time_years']) == pytest.approx(year)
-        assert data_si(doc, 'S_b')[0] == data_si(doc, 'S_s')[0]
-        assert data_si(doc, 'dSdxi_b')[0] > initial
-        _check_top_cell_power(doc, -1000)
+        surface = data_si(doc, 'S_b')[0]
+        cell = data_si(doc, 'S_s')[0]
+        slope = data_si(doc, 'dSdxi_b')[0]
+        if flux < 0:
+            assert slope > initial
+            assert surface == cell
+        else:
+            assert slope < 0
+            assert surface < cell
+            half_width = -np.diff(data_si(doc, 'xi_b'))[0] / 2
+            assert surface == pytest.approx(cell + half_width * slope, rel=0, abs=1e-10)
+        _check_top_cell_power(doc, flux)
         # Compare the cell and surface states to the native mesh regression tolerance.
         for key in ('S_s', 'dSdxi_b', 'temp_b'):
             np.testing.assert_allclose(

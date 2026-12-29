@@ -535,6 +535,30 @@ PetscScalar GetGravitationalHeatFlux( Ctx *E, PetscInt * ind_ptr )
     return Jgrav;
 }
 
+/* The surface residual is in W/m^2. A large first residual can mask a large final error. */
+static PetscErrorCode check_prescribed_surface_flux( Ctx *E, SNES snes, Vec x, Vec r )
+{
+    PetscErrorCode ierr;
+    PetscReal      atol, rtol, error, limit;
+    PetscScalar    residual;
+    PetscInt const surface = 0;
+    Parameters const P = E->parameters;
+    AtmosphereParameters const Ap = P->atmosphere_parameters;
+
+    PetscFunctionBeginUser;
+    ierr = SNESGetTolerances(snes,&atol,&rtol,NULL,NULL,NULL);CHKERRQ(ierr);
+    limit = PetscMax(atol,rtol * PetscAbsScalar(Ap->surface_bc_value * P->scaling_constants->FLUX));
+    ierr = SNESComputeFunction(snes,x,r);CHKERRQ(ierr);
+    ierr = VecGetValues(r,1,&surface,&residual);CHKERRQ(ierr);
+    error = PetscAbsScalar(residual);
+    if( PetscIsInfOrNanReal(error) || PetscIsInfOrNanReal(limit) || error > limit ){
+        SETERRQ2(PETSC_COMM_WORLD,PETSC_ERR_CONV_FAILED,
+                 "Surface flux error %g W/m^2 exceeds the prescribed flux tolerance %g W/m^2",
+                 (double)error,(double)limit);
+    }
+    PetscFunctionReturn(0);
+}
+
 PetscErrorCode solve_for_surface_radiation_balance( Ctx *E, PetscReal t )
 {
     /* to formally balance radiation with the interior heat flux at the surface,
@@ -600,6 +624,10 @@ PetscErrorCode solve_for_surface_radiation_balance( Ctx *E, PetscReal t )
       ierr = SNESGetConvergedReason(snes,&reason);CHKERRQ(ierr);
       if (reason < 0) SETERRQ1(PetscObjectComm((PetscObject)snes),PETSC_ERR_CONV_FAILED,
           "Nonlinear solver didn't converge: %s\n",SNESConvergedReasons[reason]);
+    }
+
+    if( E->parameters->atmosphere_parameters->SURFACE_BC == MO_ATMOSPHERE_TYPE_HEAT_FLUX ){
+        ierr = check_prescribed_surface_flux(E,snes,x,r);CHKERRQ(ierr);
     }
 
     ierr = DMDAVecGetArray(da_b,S->S,&arr_S_b);CHKERRQ(ierr);

@@ -10,14 +10,15 @@ tags:
 The surface boundary sets the heat transfer between the mantle and the atmosphere.
 The boundary at the base of the mantle sets how the core cools.
 
-!!! note 
-    This model overview is taken from the [notes](https://github.com/FormingWorlds/SPIDER/tree/main/notes/) and contains an extended description of the equations and derivations related to the SPIDER code. It is still **work in progress.** 
+Together these boundaries control the rate at which the interior loses heat.
+The [model notes](https://github.com/FormingWorlds/SPIDER/tree/main/notes/) give the derivations.
 
 ## Surface entropy for a prescribed flux
 
 How does SPIDER get the surface temperature when the atmosphere supplies a heat flux?
 
 **Short answer.** With `-SURFACE_BC 4`, SPIDER limits the surface entropy to the entropy of the top cell.
+The limit leaves the stored gradient and the prescribed flux unchanged.
 The equation of state gives the temperature at surface pressure before any [thin boundary layer correction](#ultra-thin-thermal-boundary-layer-parameterisation).
 
 The surface lies half a cell above the top cell centre.
@@ -31,7 +32,9 @@ $$S_0 = S_c + \min(D,0).$$
 ### A molten cell above solid rock
 
 On a uniform grid, take a molten top cell at 2600 J/kg/K and a solid cell below at 1100 J/kg/K.
-The line through the centres adds 750 J/kg/K to the top cell value.
+Suppose the stored gradient $G$ equals the slope between the two centres.
+Then $D=(2600-1100)/2=750$ J/kg/K.
+SPIDER evolves $G$ at the rate of the gradient at the next node, so a restart can carry a different slope.
 The lower cell could then cool and raise the surface temperature even if the top cell stayed at the same entropy.
 SPIDER uses 2600 J/kg/K at the surface.
 
@@ -39,16 +42,18 @@ SPIDER uses 2600 J/kg/K at the surface.
 
 This rule treats the upper half of the cell as mixed where $D>0$, for either sign of the heat flux.
 It is an assumption about the unresolved profile.
-At a positive entropy gradient the mixing length calculation itself gives zero convective diffusivity.
+A positive surface gradient gives zero local convective diffusivity.
+The reported convective flux at the surface uses the diffusivity of the next node and can still be nonzero.
+With a directly prescribed flux, the sum of the reported components can differ from the prescribed total.
 
 - At $D>0$, the surface entropy changes at the rate of the top cell.
 - At $D<0$ on a fixed mesh, its rate also includes $h/2$ times the rate of change of $G$.
-- At zero the two values agree, but their slopes differ.
+- At $D=0$ the surface entropy is continuous. Its slope with respect to $G$ changes from $h/2$ to zero.
 - A nonfinite linear estimate stops the calculation.
 
 With inward heat, a real conductive profile can rise towards the surface, so the estimate can be too cold.
 At a fixed positive gradient, halving the cell width halves the omitted entropy change.
-The gradient can steepen as heat enters the cell, so this scaling need not hold as the profile evolves.
+With inward heat the gradient can steepen enough for the difference to grow on a finer grid.
 
 **Where this is checked.** [The last molten cell](../Validation/bc.md#the-last-molten-cell), [the gradient](../Validation/bc.md#the-surface-gradient) and [the two grids](../Validation/bc.md#cell-width-and-heat-balance).
 

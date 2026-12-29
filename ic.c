@@ -137,7 +137,7 @@ static PetscErrorCode set_ic_interior( Ctx *E, Vec sol)
         ierr = set_cmb_entropy_constant( E );CHKERRQ(ierr);
     }
 
-    /* option to set initial surface entropy */
+    /* A positive input also overrides the gradient from a restart. */
     if( P->ic_surface_entropy > 0.0 ){
         ierr = set_surface_entropy_constant( E );CHKERRQ(ierr);
     }

@@ -413,7 +413,10 @@ PetscErrorCode ParametersSetFromOptions(Parameters P)
 
   /* initial entropy at the surface */
   P->ic_surface_entropy = -1;
-  ierr = PetscOptionsGetScalar(NULL,NULL,"-ic_surface_entropy",&P->ic_surface_entropy,NULL);CHKERRQ(ierr); // Positive values set the initial surface gradient from this entropy (J/kg/K). Mode 4 limits the surface to the top cell entropy.
+  ierr = PetscOptionsGetScalar(NULL,NULL,"-ic_surface_entropy",&P->ic_surface_entropy,NULL);CHKERRQ(ierr); // Positive values set the initial surface gradient from this entropy (J/kg/K). With -SURFACE_BC 4 the surface entropy cannot exceed the top cell entropy.
+  if( PetscIsInfOrNanScalar(P->ic_surface_entropy) ){
+    SETERRQ(PETSC_COMM_WORLD,PETSC_ERR_FP,"Nonfinite initial surface entropy");
+  }
   if( P->ic_surface_entropy > 0.0 ){
     P->ic_surface_entropy /= SC->ENTROPY;
   }
@@ -689,7 +692,7 @@ static PetscErrorCode AtmosphereParametersSetFromOptions( Parameters P, const Sc
         if( SURFACE_BCset ) Ap->SURFACE_BC = SURFACE_BC;
     }
     Ap->surface_bc_value = 0.0;
-    ierr = PetscOptionsGetScalar(NULL,NULL,"-surface_bc_value",&Ap->surface_bc_value,NULL);CHKERRQ(ierr); // For mode 4, heat flux (W/m²), positive outwards.
+    ierr = PetscOptionsGetScalar(NULL,NULL,"-surface_bc_value",&Ap->surface_bc_value,NULL);CHKERRQ(ierr); // With -SURFACE_BC 4, heat flux (W/m²), positive outwards.
     switch( Ap->SURFACE_BC ){
     case 1:
         /* SURFACE_BC = MO_ATMOSPHERE_TYPE_GREY_BODY: grey-body

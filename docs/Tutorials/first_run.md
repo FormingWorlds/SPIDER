@@ -1,6 +1,6 @@
 # Tutorial: first SPIDER run
 
-This page walks you through a minimal SPIDER run, from compile to quick visualization.
+Run a short SPIDER example and plot the result. A second run shows how a prescribed heat flux affects the surface.
 
 !!! info "Prerequisites"
     - You have installed PETSc and SPIDER by going through the [installation guide](../How-to/installation.md). 

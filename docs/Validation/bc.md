@@ -4,7 +4,8 @@
 
 The boundary conditions (BCs) in `bc.c` set how the mantle exchanges heat with the atmosphere and the core.
 The options `SURFACE_BC` and `CORE_BC` select the conditions at the surface and at the core-mantle boundary (CMB).
-We compare SPIDER with prescribed inputs, analytical results, a heat balance and a second interior code, Aragog.
+We compare SPIDER with prescribed inputs, analytical results and a heat balance.
+For the last molten cell, we also compare the analytical values separately with Aragog.
 An error here can change the temperature PROTEUS passes to the atmosphere or the power that leaves the mantle.
 Each of the five cases explains the expected result and the plot, with the tolerance and command under **Test details**.
 
@@ -60,7 +61,7 @@ Each of the five cases explains the expected result and the plot, with the toler
 
 **Why this check exists.** A molten cell can sit on solid rock. A line through the two centres can then give an artificially hot surface.
 
-**What it tests.** Two restarts have zero surface flux. One puts a molten top cell at 2600 J/kg/K above solid rock at 1100 J/kg/K. The other reverses the order. The test checks the melt fraction of each cell and the surface entropy.
+**What it tests.** Two restarts have zero surface flux. One puts a molten top cell at 2600 J/kg/K above solid rock at 1100 J/kg/K. The other reverses the order. Both set the stored surface gradient to the slope between the two cell centres. The test checks the melt fraction of each cell and the surface entropy.
 
 **How we know the right answer.** The surface is half a cell beyond the top cell centre. On this uniform grid the line adds half the difference between the two cells, or 750 J/kg/K for the molten top cell. The [surface rule](../Explanations/boundary_conditions.md#surface-entropy-for-a-prescribed-flux) limits 3350 to 2600 J/kg/K. In the reverse case the line falls by 750 J/kg/K and the surface stays at 350 J/kg/K.
 
@@ -74,7 +75,7 @@ Each of the five cases explains the expected result and the plot, with the toler
 **How to read the plot.** The horizontal axis gives the top cell entropy and the vertical axis the surface entropy. Both SPIDER circles must lie inside the squares for the bounded half step. The right pair represents the molten top cell. The tolerance of $10^{-10}$ J/kg/K is too small to see.
 
 ??? info "Test details"
-    - Reference: Analytical half step and [Aragog `top_node_entropy`](https://github.com/FormingWorlds/aragog/blob/40cae880972e5f12439abc991c6843567bfe3d75/src/aragog/mesh/__init__.py#L171-L237) with spacing ratio 1 and no lower bound. Supply the lower cell first. The inputs `[1100, 2600]` and `[2600, 1100]` give 2600 and 350 J/kg/K. The test uses these values. Aragog 26.12.22 gives 3350 J/kg/K for the molten top cell with unbounded tables.
+    - Reference: Analytical half step and [Aragog `top_node_entropy`](https://github.com/FormingWorlds/aragog/blob/40cae880972e5f12439abc991c6843567bfe3d75/src/aragog/mesh/__init__.py#L171-L238) with spacing ratio 1 and no lower bound. Supply the lower cell first. The inputs `[1100, 2600]` and `[2600, 1100]` give 2600 and 350 J/kg/K. The test stores these two values and runs SPIDER alone. Aragog 26.12.22 gives 3350 J/kg/K for the molten top cell with unbounded tables.
     - Tolerance: Absolute error at most $10^{-10}$ J/kg/K for the surface entropy.
     - Test id: `tests/test_bc.py::test_last_molten_cell`
     - Command: `make`, then `pytest tests/test_bc.py::test_last_molten_cell --validation-plots`
@@ -83,7 +84,7 @@ Each of the five cases explains the expected result and the plot, with the toler
 
 **Why this check exists.** The [surface rule](../Explanations/boundary_conditions.md#surface-entropy-for-a-prescribed-flux) changes slope at zero gradient. A restart can carry a gradient even when the two cells agree.
 
-**What it tests.** Three restarts hold both cells at 2600 J/kg/K and vary only the surface gradient. Companion tests follow the top cell for one year with each flux sign and compare a restart at 50 years with an uninterrupted run to 100 years.
+**What it tests.** Three restarts hold both cells at 2600 J/kg/K and vary only the surface gradient. Companion tests follow the top cell for one year with each flux sign and compare restarts with uninterrupted runs. Inward heat steepens the positive gradient over 100 years. With outward heat the gradient changes sign before the restart at 25 years.
 
 **How we know the right answer.** At fixed cell entropy, the linear half step changes by half the cell width times the change in gradient. A positive half step must give zero change in surface entropy.
 
@@ -101,11 +102,11 @@ Each of the five cases explains the expected result and the plot, with the toler
     - Tolerance: Relative error at most $10^{-6}$ for the negative side and exact zero for the positive side.
     - Test id: `tests/test_bc.py::test_surface_entropy_response_to_gradient`
     - Command: `make`, then `pytest tests/test_bc.py::test_surface_entropy_response_to_gradient --validation-plots`
-    - Companion tests in `tests/test_bc.py` cover evolution (`test_limited_surface_follows_top_cell`), restart (`test_inward_flux_restart_preserves_gradient`), the other boundaries (`test_other_boundaries_keep_linear_surface`) and invalid gradients (`test_nonfinite_surface_gradient_is_rejected`).
+    - Companion tests in `tests/test_bc.py` cover evolution (`test_limited_surface_follows_top_cell`), restart (`test_flux_restart_preserves_gradient`), the other boundaries (`test_other_boundaries_keep_linear_surface`) and invalid gradients (`test_nonfinite_surface_gradient_is_rejected`).
 
 ## Cell width and heat balance
 
-**Why this check exists.** Changing the surface entropy must preserve the power that enters or leaves the mantle.
+**Why this check exists.** A positive gradient can put the surface above the top cell entropy and raise the surface temperature. Limiting that entropy must preserve the power that enters or leaves the mantle.
 
 **What it tests.** Two grids with 40 and 80 basic nodes start with the same positive radial entropy gradient. Each grid receives both signs of a flux of 100,000 W/m² in separate runs. A grey body at the same initial cell entropies supplies the linear estimate.
 
@@ -113,7 +114,7 @@ Each of the five cases explains the expected result and the plot, with the toler
 
 **Why it matters.** The entropy test checks the limit. The power check guards against a change to the prescribed heat transfer, which is independent of the surface entropy.
 
-**Known limit.** At the initial gradient of $10^{-5}$ J/kg/K/m the surface is 0.58 K below the linear estimate at 40 nodes and 0.29 K below it at 80 nodes, for either flux sign. Here `-PARAM_UTBL 0` makes `temperature_surface` equal to the node temperature `temp_b[0]`. These are differences between two initial estimates. They do not measure the error of an evolved conductive profile.
+**Known limit.** At the initial gradient of $10^{-5}$ J/kg/K/m the surface is 0.58 K below the linear estimate at 40 nodes and 0.29 K below it at 80 nodes, for either flux sign. Here `-PARAM_UTBL 0` makes `temperature_surface` equal to the node temperature `temp_b[0]`. With an inward flux of 1000 W/m² for 50 years, the differences grow to 2.44 K and 4.23 K respectively as the surface gradient steepens. These are differences between the two surface estimates on the same interior states. They do not measure the error relative to a resolved conductive profile.
 
 ![Surface entropy excess against cell width at both resolutions](../assets/validation/bc_entropy_width.svg#only-light){ width="80%" }
 ![Surface entropy excess against cell width at both resolutions](../assets/validation/bc_entropy_width_dark.svg#only-dark){ width="80%" }

@@ -193,7 +193,7 @@ typedef struct {
     char htidal_filename[PETSC_MAX_PATH_LEN];
     PetscScalar ic_melt_pressure;
     PetscScalar ic_adiabat_entropy; // entropy at top of adiabat
-    PetscScalar ic_surface_entropy; // initial entropy at surface
+    PetscScalar ic_surface_entropy; // entropy used to initialise the surface gradient
     PetscScalar ic_core_entropy; // initial entropy at core-mantle boundary
     PetscScalar ic_dsdr;
     PetscBool   ic_steady_state_energy;
