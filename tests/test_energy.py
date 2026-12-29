@@ -129,9 +129,9 @@ def test_disabled_transport_mechanisms_carry_zero_flux(
         import matplotlib.pyplot as plt
 
         names = [
-            'Off: Jcond',
+            'Conduction off:\nJcond',
             'Only conduction:\nJconv, Jmix, Jgrav',
-            'Off: Jconv',
+            'Conduction off:\nJconv',
             'Only conduction:\nJtot - Jcond, top',
         ]
         values = shown(
