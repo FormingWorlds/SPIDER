@@ -35,16 +35,18 @@ def test_page_lists_every_fixed_option_that_parameters_c_reads():
 
 def test_extractor_reads_type_default_and_description(tmp_path):
     """A row takes the type from the getter, the default from the SPIDER helper and the
-    description from the comment on the same line; a repeated option gives one row."""
+    description from the comment on the same line; a repeated option gives one row, and an option
+    behind a prefix gives none."""
     source = tmp_path / 'parameters.c'
     source.write_text(
-        'ierr = PetscOptionsGetReal(NULL,NULL,"-dtmacro",&dt,NULL);CHKERRQ(ierr); // years\n'
-        'ierr = PetscOptionsGetPositiveInt("-n",&n,200,NULL);CHKERRQ(ierr);\n'
+        'ierr = PetscOptionsGetPositiveInt("-n",&n, 200 ,NULL);CHKERRQ(ierr);\n'
+        'ierr = PetscOptionsGetReal(NULL,NULL,"-dtmacro",&dt,NULL);CHKERRQ(ierr); // years  \n'
         'ierr = PetscOptionsGetReal(NULL,NULL,"-dtmacro",&dt,NULL);CHKERRQ(ierr); // s\n'
+        'ierr = PetscOptionsGetInt(NULL,"melt_","-TYPE",&type,NULL);CHKERRQ(ierr);\n'
     )
     assert generator.extract_options(source) == [
-        ('-dtmacro', 'scalar', '', 'years'),
         ('-n', 'positive integer', '200', ''),
+        ('-dtmacro', 'scalar', '', 'years'),
     ]
     source.write_text('/* "-n" */\n')
     assert generator.extract_options(source) == []
