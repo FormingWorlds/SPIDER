@@ -137,7 +137,14 @@ def _check_top_cell_power(doc, flux):
 
 
 def _surface_excess(cached_spider_run, nodes, flux):
-    """Compare initial states with the same gradient and no thin boundary layer."""
+    """Compare initial states with the same gradient and no thin boundary layer.
+
+    Returns
+    -------
+    tuple of float
+        Cell width in xi (m) and the linear and limited surface entropy
+        excesses above the cell value (J/kg/K).
+    """
     gradient = 1e-5  # J kg^-1 K^-1 m^-1, opposite to the blackbody50 gradient
     common = f'-nstepsmacro 0 -n {nodes} -ic_dsdr {gradient} -PARAM_UTBL 0'
     options = f'{common} -SURFACE_BC 4 -surface_bc_value {flux}'
@@ -201,15 +208,18 @@ def test_prescribed_flux_bounds_surface_entropy(cached_spider_run, validation_pl
 
 
 @pytest.mark.physics_invariant
-@pytest.mark.parametrize(('requested', 'surface'), [(2550, 2550), (2600, 2600), (2700, 2600)])
-def test_initial_surface_entropy_and_co2_inventory(run_spider, requested, surface):
+@pytest.mark.parametrize(
+    ('mode', 'requested', 'surface'),
+    [(4, 2550, 2550), (4, 2600, 2600), (4, 2700, 2600), (3, 2700, 2700)],
+)
+def test_initial_surface_entropy_and_co2_inventory(run_spider, mode, requested, surface):
     """The atmosphere and the first output must use the same surface temperature.
 
     The requested entropy sets the initial gradient even above the cell value.
     Before any reaction, all of the initial CO2 must be in physical reservoirs.
     """
     options = (
-        '-nstepsmacro 0 -n 40 -SURFACE_BC 4 -surface_bc_value 1000 '
+        f'-nstepsmacro 0 -n 40 -SURFACE_BC {mode} -surface_bc_value 1000 '
         f'-ic_surface_entropy {requested} -CO2_initial_atmos_pressure 1e8'
     )
     folder = run_spider('reaction.opts', overrides=options.split(), name='initial_surface')
@@ -283,7 +293,9 @@ def test_inward_flux_restart_preserves_gradient(cached_spider_run, run_spider, t
             )
 
 
-def _surface_restart(run_spider, tmp_path, initial, top, below, *, mode=4, offset=0.0):
+def _surface_restart(
+    run_spider, tmp_path, initial, top, below, *, mode=4, offset=0.0, output=None
+):
     """Restart at two prescribed cell entropies and a surface gradient offset.
 
     Parameters
@@ -292,6 +304,8 @@ def _surface_restart(run_spider, tmp_path, initial, top, below, *, mode=4, offse
         Entropy of the first and all deeper cells, respectively [J/kg/K].
     offset : float
         Extra gradient at the surface only [J/kg/K/m].
+    output : Path, optional
+        Directory to inspect after a rejected restart.
     """
     doc = read_output(initial, 0)
     gradient, entropy = doc['solution']['subdomain data']
@@ -305,8 +319,9 @@ def _surface_restart(run_spider, tmp_path, initial, top, below, *, mode=4, offse
     path = tmp_path / 'restart.json'
     path.write_text(json.dumps(doc))
     options = f'-nstepsmacro 0 -SURFACE_BC {mode} -surface_bc_value 0 -PARAM_UTBL 0'
+    target = ('-outputDirectory', output) if output is not None else ()
     out = run_spider(
-        overrides=('-IC_INTERIOR', 2, '-ic_interior_filename', path, *options.split()),
+        overrides=('-IC_INTERIOR', 2, '-ic_interior_filename', path, *options.split(), *target),
         name='surface_restart',
     )
     return read_output(out, 0)
@@ -402,13 +417,24 @@ def test_surface_entropy_response_to_gradient(
 @pytest.mark.parametrize('offset', [np.nan, np.inf, -np.inf])
 def test_nonfinite_surface_gradient_is_rejected(run_spider, tmp_path, blackbody_short, offset):
     """A nonfinite restart gradient must not turn into a finite surface entropy."""
-    # The run fixture creates a sibling output directory for each call.
-    before = set(tmp_path.parent.glob('surface_restart[0-9]*'))
+    output = tmp_path / 'rejected'
+    output.mkdir()
     with pytest.raises(RuntimeError, match='Nonfinite surface entropy'):
-        _surface_restart(run_spider, tmp_path, blackbody_short, 2600, 2600, offset=offset)
-    created = set(tmp_path.parent.glob('surface_restart[0-9]*')) - before
-    assert len(created) == 1
-    assert not list(created.pop().glob('*.json'))
+        _surface_restart(
+            run_spider, tmp_path, blackbody_short, 2600, 2600, offset=offset, output=output
+        )
+    assert not list(output.glob('*.json'))
+
+
+@pytest.mark.parametrize('entropy', ['nan', 'inf', '-inf', '1e307'])
+def test_invalid_initial_surface_entropy(run_spider, tmp_path, entropy):
+    """Reject an invalid input or an overflowing gradient before the volatile inventory."""
+    # Unit entropy scale makes the gradient from 1e307 J/kg/K overflow.
+    options = f'-n 40 -nstepsmacro 0 -SURFACE_BC 4 -entropy0 1 -ic_surface_entropy {entropy}'
+    with pytest.raises(RuntimeError, match='Nonfinite initial surface') as exc:
+        run_spider(overrides=(*options.split(), '-outputDirectory', tmp_path))
+    assert 'TSCustomMonitor' not in str(exc.value)
+    assert not list(tmp_path.glob('*.json'))
 
 
 @pytest.mark.physics_invariant

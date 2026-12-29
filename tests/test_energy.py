@@ -23,6 +23,33 @@ FLUX_COMPONENTS = ('Jconv_b', 'Jcond_b', 'Jmix_b', 'Jgrav_b')
 
 
 @pytest.mark.physics_invariant
+@pytest.mark.parametrize(('flux', 'slope'), [(1e4, 1e-6), (1e5, 1e-7)])
+def test_surface_solve_rejects_excess_flux_error(run_spider, tmp_path, flux, slope):
+    """A small relative residual can still exceed the prescribed heat flux."""
+    options = (
+        f'-n 40 -nstepsmacro 0 -SURFACE_BC 4 -surface_bc_value {flux} -ic_dsdr {slope}'
+    ).split()
+    direct = run_spider(overrides=options, name='direct_flux')
+    assert data_si(read_output(direct, 0), 'Jtot_b')[0] == pytest.approx(flux, rel=1e-12)
+    output = tmp_path / 'balance'
+    output.mkdir()
+    # PETSC_ERR_CONV_FAILED also covers failure of the initial interior solve.
+    with pytest.raises(RuntimeError, match='spider exited with code 82 '):
+        run_spider(overrides=(*options, '-SURFACE_BC_ACC', 1, '-outputDirectory', output))
+    assert not list(output.glob('*.json'))
+
+
+@pytest.mark.physics_invariant
+@pytest.mark.parametrize('flux', [-0.1, 0, 0.001], ids=['inward', 'zero', 'outward'])
+def test_surface_solve_absolute_flux_tolerance(run_spider, flux):
+    """At small prescribed fluxes the absolute tolerance is 1 W/m²."""
+    options = f'-n 40 -nstepsmacro 0 -SURFACE_BC 4 -SURFACE_BC_ACC 1 -surface_bc_value {flux}'
+    doc = read_output(run_spider(overrides=options.split(), name='low_flux'), 0)
+    assert atmosphere_si(doc, 'Fatm') == pytest.approx(flux, abs=1e-12)
+    assert abs(data_si(doc, 'Jtot_b')[0] - flux) <= 1
+
+
+@pytest.mark.physics_invariant
 def test_total_flux_assembles_from_transport_components(blackbody_short):
     """Jtot equals the sum of the four transport fluxes at interior nodes.
 
