@@ -403,7 +403,15 @@ h_{si}\frac{\partial \bigl((1-\phi)\omega_{si}\bigr)}{\partial r}
 (h_{mi}\omega_{mi} - h_{si}\omega_{si})\frac{\partial \phi}{\partial r}
 + h_{mi}\phi \frac{\partial \omega_{mi}}{\partial r}
 + h_{si}(1-\phi)\frac{\partial \omega_{si}}{\partial r}
-\right] \\
+\right]
+\end{aligned}
+$$
+
+The last two terms carry enthalpy along gradients of composition within each phase. SPIDER assumes that their sum over the components is zero, which holds when the melt and the solid each have a uniform composition. A model with several components must keep them. Then:
+
+$$
+\begin{aligned}
+\sum_{i=1}^n (h_{mi}\vec{j}_{mi} + h_{si}\vec{j}_{si})
 &= -\kappa_c \rho \sum_{i=1}^n
 \left[
 (h_{mi}\omega_{mi} - h_{si}\omega_{si})\frac{\partial \phi}{\partial r}

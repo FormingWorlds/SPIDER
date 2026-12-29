@@ -155,11 +155,12 @@ $$
 = - \frac{1}{T} \nabla \cdot \vec{J}_q^\prime
 - \sum_{i=1}^n \nabla \cdot (s_i \vec{J}_i )
 - \frac{1}{T} \sum_{i=1}^n \nabla \cdot (\mu_i \vec{J}_i)
+- \frac{1}{T} \sum_{i=1}^n s_i \vec{J}_i \cdot \nabla T
 - \frac{\rho}{T} \sum_{i=1}^n \mu_i  \frac{D\omega_i}{Dt}
 \tag{14}
 $$
 
-Now use $h_i = \mu_i + T s_i$:
+The term with $\nabla T$ comes from $(\nabla \mu_i)_T = \nabla \mu_i + s_i \nabla T$. Now use $h_i = \mu_i + T s_i$. The product rule puts the two divergences and the term with $\nabla T$ into one divergence of the enthalpy flux:
 
 $$
 \rho \frac{Ds}{Dt}

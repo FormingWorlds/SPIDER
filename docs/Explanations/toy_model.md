@@ -35,9 +35,9 @@ Objective: determine $S$ (or $\nabla S$) for prescribed non-zero $F$.
 
 ### Weak form
 
-Multiply energy equation by test function $v$ and integrate over domain $\Omega$:
+Write the energy equation with a source term, $- \nabla \cdot \vec{F} = f$ (here $f=0$). Multiply by a test function $v$ and integrate over the domain $\Omega$ with the outward normal $\hat{n}$:
 
-$$\int_\Omega \vec{F} \cdot \nabla v dx = \int_\Omega f v dx - \int_{\partial \Omega} \vec{F} \cdot \hat{n} v ds$$
+$$\int_\Omega \vec{F} \cdot \nabla v dx = \int_\Omega f v dx + \int_{\partial \Omega} \vec{F} \cdot \hat{n} v ds$$
 
 For nonlinear Poisson equation form with $q(u) = -\kappa_h$:
 
@@ -65,9 +65,9 @@ $$2S_r - S^{\rm liq}_r = 2\bar S_r$$
 
 Then:
 
-$$F = \kappa_h((1/2)S^{\rm liq}_r + \bar S_r) (2 \bar S_r)$$
+$$F = - 2 \, \kappa_h\!\left(\tfrac{1}{2}S^{\rm liq}_r + \bar S_r\right) \bar S_r$$
 
-This eliminates the obvious cancellation. Additionally:
+where the parenthesis is the argument of $\kappa_h$: the full entropy gradient $S_r$. This eliminates the obvious cancellation. Additionally:
 
 $$\frac{\partial S}{\partial t} = \frac{\partial \bar S}{\partial t}$$
 
