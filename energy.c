@@ -536,7 +536,7 @@ PetscScalar GetGravitationalHeatFlux( Ctx *E, PetscInt * ind_ptr )
 }
 
 /* The surface residual is in W/m^2. A large first residual can mask a large final error. */
-static PetscErrorCode check_prescribed_surface_flux( Ctx *E, SNES snes, Vec x, Vec r )
+PetscErrorCode check_prescribed_surface_flux( Ctx *E, SNES snes, Vec x, Vec r )
 {
     PetscErrorCode ierr;
     PetscReal      atol, rtol, error, limit;

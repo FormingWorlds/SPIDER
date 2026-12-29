@@ -86,6 +86,7 @@ ${EXNAME} : ${SRC_O}
 # The pytest wrappers under tests/ own all assertions.
 TEST_C_SRC = \
         tests/c/test_bc.c \
+        tests/c/test_energy.c \
         tests/c/test_interp.c \
         tests/c/test_eos.c \
         tests/c/test_eos_composite.c \

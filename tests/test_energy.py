@@ -5,11 +5,13 @@ transport components at interior nodes, positivity of the eddy
 diffusivity, consistency of the energy flow Etot_b with Jtot_b times
 the spherical area, the zero-flux analytical limit of each disabled
 transport mechanism, and the identity between the top-node flux and
-the grey-body atmospheric flux. See docs/How-to/build_tests.md for
-the tier system.
+the grey-body atmospheric flux. The optional surface solve must meet
+the prescribed flux tolerance. See docs/How-to/build_tests.md for the tier system.
 """
 
 from __future__ import annotations
+
+import re
 
 import numpy as np
 import pytest
@@ -31,12 +33,35 @@ def test_surface_solve_rejects_excess_flux_error(run_spider, tmp_path, flux, slo
     ).split()
     direct = run_spider(overrides=options, name='direct_flux')
     assert data_si(read_output(direct, 0), 'Jtot_b')[0] == pytest.approx(flux, rel=1e-12)
-    output = tmp_path / 'balance'
-    output.mkdir()
-    # PETSC_ERR_CONV_FAILED also covers failure of the initial interior solve.
-    with pytest.raises(RuntimeError, match='spider exited with code 82 '):
-        run_spider(overrides=(*options, '-SURFACE_BC_ACC', 1, '-outputDirectory', output))
-    assert not list(output.glob('*.json'))
+    with pytest.raises(RuntimeError, match='spider exited with code 82 ') as exc:
+        run_spider(overrides=(*options, '-SURFACE_BC_ACC', 1, '-outputDirectory', tmp_path))
+    # PETSC_ERR_CONV_FAILED also covers divergence before the final flux check.
+    message = re.search(
+        r'PETSC ERROR: Surface flux error ([0-9.eE+-]+) W/m\^2 '
+        r'exceeds the prescribed flux tolerance ([0-9.eE+-]+) W/m\^2',
+        str(exc.value),
+    )
+    assert message
+    error, limit = map(float, message.groups())
+    assert limit == pytest.approx(1, rel=0, abs=0)
+    assert error > limit
+    assert not list(tmp_path.glob('*.json'))
+
+
+@pytest.mark.physics_invariant
+@pytest.mark.parametrize(
+    ('flux', 'limit'), [(1e4, 1), (-2e9, 2)], ids=['absolute_floor', 'relative_inward']
+)
+def test_prescribed_flux_error_limit(c_test, flux, limit):
+    """Check both sides of max(1 W/m², 1e-9 times the prescribed flux magnitude)."""
+    # Use residuals 1 µW/m² below and above the limit, independent of solver noise.
+    options = (
+        f'-options_file tests/opts/blackbody50.opts -SURFACE_BC 4 '
+        f'-surface_bc_value {flux} -probe_limit {limit}'
+    )
+    result = c_test('test_energy', tuple(options.split()))
+    assert result['accepted'] == 1
+    assert result['rejected'] == 1
 
 
 @pytest.mark.physics_invariant
