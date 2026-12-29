@@ -51,7 +51,7 @@ PetscErrorCode EOSSetUpFromOptions_AdamsWilliamson(EOS eos, const char *prefix, 
   /* core radius relative to physical radius i.e. radius
      therefore, scaled (code) core radius is P->coresize * P->radius
      and actual physical core radius is P->coresize * P->radius * SC->RADIUS */
-  ierr = PetscOptionsGetPositiveScalar("-coresize",&data->radius_core,0.55,NULL);CHKERRQ(ierr); // Earth core radius
+  ierr = PetscOptionsGetPositiveScalar("-coresize",&data->radius_core,0.55,NULL);CHKERRQ(ierr); // Core radius divided by the outer radius of the SPIDER domain.
   /* already non-dimensonal, but more convenient to have core radius directly */
   data->radius_core *= data->radius;
 

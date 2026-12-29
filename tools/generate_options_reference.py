@@ -63,9 +63,10 @@ SPIDER is configured through PETSc-style options: one `-name value`
 pair per line in an options file passed as
 `spider -options_file <file.opts>`, with further pairs on the command
 line overriding the file. SPIDER reads the options of the table below in
-`parameters.c`, and the EOS routines read the properties and table paths
-of each phase. `tools/generate_options_reference.py` generates this page
-from `parameters.c`. All values are SI unless the description notes
+`parameters.c`. The EOS routines read the properties and table paths of
+each phase, and the solvers read their tolerances and monitors.
+`tools/generate_options_reference.py` generates this page from
+`parameters.c`. All values are SI unless the description notes
 otherwise: the step `-dtmacro` and the start time `-t0` are in years, the
 time scale `-time0` is in seconds.
 
@@ -107,9 +108,9 @@ These options do not take the name of a phase: SPIDER does not read
 lookup table and reads its own EOS configuration: `-<p>_TYPE` (1 = lookup,
 the default and the only accepted value), the table files
 `-<p>_alpha_filename`, `-<p>_cp_filename`, `-<p>_dTdPs_filename`,
-`-<p>_rho_filename`, `-<p>_temp_filename` (each also available with an
-`_rel_to_src` suffix to resolve relative to the source tree),
-`-<p>_phase_boundary_filename`, the transport constants `-<p>_log10visc`
+`-<p>_rho_filename`, `-<p>_temp_filename` and `-<p>_phase_boundary_filename`
+(each also available with an `_rel_to_src` suffix to resolve relative to
+the source tree), the transport constants `-<p>_log10visc`
 and `-<p>_cond`, and the viscosity law parameters `-<p>_activation_energy`,
 `-<p>_activation_volume`, `-<p>_activation_volume_pressure_scale`,
 `-<p>_visc_ref_temp`, `-<p>_visc_ref_pressure`, `-<p>_visc_comp` and
@@ -134,7 +135,8 @@ radionuclide `<r>` reads `-<r>_t0` (years), `-<r>_abundance`
 
 `-volatile_names <name,...>` declares the volatiles. Each volatile `<v>`
 reads its solubility, molar mass, opacity, initial content and escape
-parameters under its own name. With `-PSEUDO_VOLATILES` off,
+parameters under its own name. `-<v>_molar_mass` (kg/mol) has no
+default, and a run stops without it. With `-PSEUDO_VOLATILES` off,
 `-IC_ATMOSPHERE` selects the input that sets the initial content:
 
 | `-IC_ATMOSPHERE` | Input | Unit |
@@ -153,6 +155,16 @@ The flags `-reaction_<name>` in the table of options switch the reactions
 on. A run stops with an error when `-volatile_names` lacks a volatile of a
 reaction. The configuration `tests/opts/reaction.opts` uses mode 3 with
 4 volatiles and 2 reactions.
+
+### Solvers
+
+PETSc reads the options of its solvers itself. `-ts_sundials_atol` and
+`-ts_sundials_rtol` set the absolute and relative tolerance of the time
+stepper; SPIDER also uses them for the solve of the volatile pressures at
+each step. The flags `-atmosic_snes_verbose_monitor`,
+`-atmosts_snes_verbose_monitor`, `-mass_coord_snes_verbose_monitor`,
+`-steadyint_snes_verbose_monitor` and `-surfrad_snes_verbose_monitor`
+print the progress of one nonlinear solve each.
 """
 
 

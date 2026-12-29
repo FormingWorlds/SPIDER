@@ -25,7 +25,7 @@ def test_page_lists_every_fixed_option_that_parameters_c_reads():
     """Every option with a fixed name that ``parameters.c`` reads has a row, the time options
     read with ``PetscOptionsGetReal`` included; the array options stand in the text below."""
     source = (ROOT / 'parameters.c').read_text()
-    read = re.findall(r'PetscOptionsGet(\w+)\s*\([^"]*"(-\w+)"', source)
+    read = re.findall(r'PetscOptionsGet(\w+)\s*\([^;"]*"(-\w+)"', source)
     fixed = {name for kind, name in read if kind != 'StringArray'}
     listed = [row[0] for row in generator.extract_options(ROOT / 'parameters.c')]
     assert {'-dtmacro', '-t0'} <= fixed
