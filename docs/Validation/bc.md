@@ -114,7 +114,17 @@ Each of the five cases explains the expected result and the plot, with the toler
 
 **Why it matters.** The entropy test checks the limit. The power check guards against a change to the prescribed heat transfer, which is independent of the surface entropy.
 
-**Known limit.** At the initial gradient of $10^{-5}$ J/kg/K/m the surface is 0.58 K below the linear estimate at 40 nodes and 0.29 K below it at 80 nodes, for either flux sign. Here `-PARAM_UTBL 0` makes `temperature_surface` equal to the node temperature `temp_b[0]`. With an inward flux of 1000 W/m² for 50 years, the differences grow to 2.44 K and 4.23 K respectively as the surface gradient steepens. These are differences between the two surface estimates on the same interior states. They do not measure the error relative to a resolved conductive profile.
+**Known limit.** At the initial gradient of $10^{-5}$ J/kg/K/m the surface is cooler than the linear estimate for either flux sign.
+The initial difference is 0.58 K at 40 nodes and 0.29 K at 80 nodes.
+Here `-PARAM_UTBL 0` makes `temperature_surface` equal to the node temperature `temp_b[0]`.
+
+A separate test applies an inward flux of 1000 W/m² for 50 years.
+It restarts the same interior with the grey body boundary to recover the linear estimate without a further time step.
+The surface gradient steepens more on the finer grid.
+The difference reaches 2.44 K at 40 nodes and 4.23 K at 80 nodes.
+The equation of state reports pressure and entropy limits in these runs.
+The comparison measures the effect of the surface rule on the stored state.
+It cannot give the error relative to a resolved conductive profile.
 
 ![Surface entropy excess against cell width at both resolutions](../assets/validation/bc_entropy_width.svg#only-light){ width="80%" }
 ![Surface entropy excess against cell width at both resolutions](../assets/validation/bc_entropy_width_dark.svg#only-dark){ width="80%" }
@@ -123,9 +133,11 @@ Each of the five cases explains the expected result and the plot, with the toler
 
 ??? info "Test details"
     - Reference: First shell energy balance and linear half step across the top cell.
-    - Tolerance: Relative error at most $10^{-10}$ in the power, net heat gain and ratio of linear excesses. The bounded excess must vanish exactly. The temperature differences must agree within 0.005 K, half the last digit shown.
+    - Tolerance: Relative error at most $10^{-10}$ in the power, net heat gain and ratio of linear excesses. The bounded excess must vanish exactly. The initial temperature differences must agree within 0.005 K, half the last digit shown.
     - Test id: `tests/test_bc.py::test_prescribed_flux_bounds_surface_entropy`
     - Command: `make`, then `pytest tests/test_bc.py::test_prescribed_flux_bounds_surface_entropy --validation-plots`
+    - At 50 years, run `pytest tests/test_bc.py::test_inward_flux_temperature_after_50_years`. The two temperature differences must agree with the values above to 0.005 K.
+    - For the optional surface solve, `tests/test_energy.py::test_prescribed_flux_error_limit` checks both sides of the absolute and relative limits. `tests/test_energy.py::test_surface_solve_rejects_excess_flux_error` checks the diagnostic when the final residual exceeds the limit.
     - Companion test: `tests/test_bc.py::test_initial_surface_entropy_and_co2_inventory` checks the initial CO₂ inventory for surface entropy inputs below, at and above the cell entropy.
 
 ## Related code

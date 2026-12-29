@@ -42,7 +42,9 @@ SPIDER uses 2600 J/kg/K at the surface.
 
 This rule treats the upper half of the cell as mixed where $D>0$, for either sign of the heat flux.
 It is an assumption about the unresolved profile.
-A positive surface gradient gives zero local convective diffusivity.
+With the default mixing length law, a positive surface entropy gradient gives zero local thermal eddy diffusivity.
+A positive `-eddy_diffusivity_thermal` scales this value.
+A negative input sets a constant diffusivity equal to its magnitude in m²/s, independent of the gradient.
 The reported convective flux at the surface uses the diffusivity of the next node and can still be nonzero.
 With a directly prescribed flux, the sum of the reported components can differ from the prescribed total.
 
