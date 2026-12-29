@@ -45,11 +45,11 @@ Any change to these field names, their units, or their scalings is a breaking ch
 
 ### Surface entropy and restart data
 
-With `-SURFACE_BC 4`, `set_surface_entropy_from_surface_gradient` in `bc.c` limits `S_b[0]` to at most `S_s[0]` [J/kg/K].
-The gradient `dSdxi_b[0]` [J/kg/K/m] is a separate state variable.
+With `-SURFACE_BC 4`, `set_surface_entropy_from_surface_gradient` in `bc.c` limits `S_b[0]` to at most `S_s[0]` (J/kg/K).
+The gradient `dSdxi_b[0]` (J/kg/K/m) is a separate state variable.
 A restart must use the stored gradient even when the surface and cell entropies agree.
 In that case their difference would give zero and lose any positive gradient.
-The default flux boundary sets `Jtot_b[0]` to `surface_bc_value` [W/m²], positive outwards.
+The default flux boundary sets `Jtot_b[0]` to `surface_bc_value` (W/m²), positive outwards.
 With `-SURFACE_BC_ACC 1` the solver instead seeks a gradient that balances the fluxes.
 See [surface entropy](../Explanations/boundary_conditions.md#surface-entropy-for-a-prescribed-flux) and [the example](../Tutorials/first_run.md#check-a-prescribed-flux).
 

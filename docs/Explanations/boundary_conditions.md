@@ -21,10 +21,10 @@ Where the entropy falls towards the surface, SPIDER extends the line to the surf
 Where it rises, the surface gets the entropy of the top cell.
 
 The surface node is the outer face of the top cell.
-Let $h$ be its cell width in the mesh coordinate $\xi$ [m], which increases outwards.
-The stored gradient $G$ is the derivative of specific entropy with respect to $\xi$ [J/kg/K/m].
-From the cell centre to the surface, the linear change is $D = hG/2$ [J/kg/K].
-For top cell entropy $S_c$, the surface entropy $S_0$ [J/kg/K] is
+Let $h$ be its cell width in the mesh coordinate $\xi$ (m), which increases outwards.
+The stored gradient $G$ is the derivative of specific entropy with respect to $\xi$ (J/kg/K/m).
+From the cell centre to the surface, the linear change is $D = hG/2$ (J/kg/K).
+For top cell entropy $S_c$, the surface entropy $S_0$ (J/kg/K) is
 
 $$S_0 = S_c + \min(D,0).$$
 
