@@ -18,7 +18,7 @@ The mass balance of a given volatile in the interior (Lebrun et al. (2013)[^cite
 
 $$X_v^s M^s + X_v^l M^l + X_v^g M^g + m_v^e + m_v^o + m_v^r = X_v^{\rm init} M^m$$
 
-where $X_v$ is the mass fraction of the volatile $v$, $m_v$ its mass (kg), and $M$ the mass of a reservoir (kg). The superscripts $s$, $l$, $g$, $e$, $o$, $r$ denote solid, liquid (melt), gas, escaped, ocean, and reaction, and $M^m$ is the mass of the mantle. Below, $X_v$ without a superscript is the mass fraction in the melt. **Only solid, liquid, and atmosphere are physical reservoirs.**
+where $X_v$ is the mass fraction of the volatile $v$, $m_v$ its mass (kg), and $M$ the mass of a reservoir (kg). The superscripts $s$, $l$, $g$, $e$, $o$, $r$ denote solid, liquid (melt), gas, escaped, ocean, and reaction. $M^m$ is the mass of the mantle, and $X_v^{\rm init}$ is the total initial mass of the volatile divided by $M^m$. Below, $X_v$ without a superscript is the mass fraction in the melt. **Only solid, liquid, and atmosphere are physical reservoirs.**
 
 The partition coefficient relates volatile concentrations:
 

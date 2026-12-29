@@ -159,9 +159,10 @@ reaction. The configuration `tests/opts/reaction.opts` uses mode 3 with
 ### Solvers
 
 `-ts_sundials_atol` and `-ts_sundials_rtol` set the absolute and relative
-tolerance of the time stepper (default 1e-6). A run with volatiles also
-uses them to solve for the rates of change of the partial pressures. Set
-both in such a run, because this solve has no default of its own.
+tolerance of the time stepper (default 1e-6), both without a unit. With
+volatiles and with `-PSEUDO_VOLATILES` off, SPIDER also uses them to
+solve for the rates of change of the partial pressures and the reaction
+masses. Set both in such a run, because this solve has no default.
 
 These flags print the iterations of one nonlinear solve each:
 
@@ -173,8 +174,9 @@ These flags print the iterations of one nonlinear solve each:
 | `-steadyint_snes_verbose_monitor` | entropy gradient of a steady state |
 | `-surfrad_snes_verbose_monitor` | balance of the fluxes at the surface |
 
-`atmosic`, `mass_coord`, `steadyint` and `surfrad` have fixed tolerances:
-SPIDER replaces the values from the command line or the options file.
+For the solves `<s>` = `atmosic`, `mass_coord`, `steadyint` and `surfrad`,
+SPIDER sets `-<s>_snes_atol`, `-<s>_snes_rtol` and `-<s>_snes_stol` itself
+and replaces a value from the command line or the options file.
 """
 
 

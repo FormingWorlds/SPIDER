@@ -39,15 +39,15 @@ Write the energy equation with a source term, $- \nabla \cdot \vec{F} = f$ (here
 
 $$\int_\Omega \vec{F} \cdot \nabla v dx = \int_\Omega f v dx + \int_{\partial \Omega} \vec{F} \cdot \hat{n} v ds$$
 
-The nonlinear Poisson form has the unknown $u = \tilde{S} = 2 S - S_{\rm liq}$ and the coefficient $q(u) = -\kappa_h$:
+With the unknown $\tilde{S} = 2 S - S_{\rm liq}$, the flux is $\vec{F} = -\kappa_h \nabla \tilde{S}$, and the weak form becomes:
 
 $$\int_\Omega \left( -\kappa_h \nabla \tilde{S} \right) \cdot \nabla v dx = \int_\Omega f v dx - \int_{\Gamma_N} g v ds$$
 
-where $\Gamma_N$ is the part of the boundary $\partial \Omega$ with the Neumann condition:
+where $\Gamma_N$ is the part of the boundary $\partial \Omega$ with the Neumann condition, and $v = 0$ on the rest. The prescribed flux into the domain is $g$:
 
 $$\kappa_h \nabla \tilde{S} \cdot \hat{n} = g$$
 
-Standard form $a(u,v)=L(v)$:
+Standard form $a(u,v)=L(v)$ with $u = \tilde{S}$:
 
 $$a(u,v) = \int_\Omega -\kappa_h \nabla u \cdot \nabla v dx$$
 
