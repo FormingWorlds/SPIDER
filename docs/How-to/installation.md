@@ -8,7 +8,7 @@
 Here we provide a short installation guide to get you up and running with SPIDER.
 
 !!! info "Quadruple precision"
-    To install SPIDER manually with quadruple precision, follow [this guide](quadruple_installation.md).
+    SPIDER runs in double precision. [Quadruple precision](quadruple_installation.md) needs a modified PETSc, which SPIDER does not provide.
 
 The recommended workflow is:
 

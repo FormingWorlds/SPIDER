@@ -65,7 +65,7 @@ The suite is organised in four tiers, selected with pytest markers:
 | `unit` | C test executables and Python-side checks | seconds | `pytest -m unit` |
 | `smoke` | Short real `spider` runs with physics checks on the JSON output | tens of seconds | `pytest -m smoke` |
 | `integration` | Full regression cases against frozen expected output | minutes | `pytest -m integration` |
-| `slow` | Reserved for long validation runs; no test has this marker | none | `pytest -m slow` |
+| `slow` | Reserved for long validation runs; no test has this marker | none | none |
 
 Pull-request CI runs the `unit` and `smoke` tiers; the nightly workflow runs `integration` and `slow`. For the comparison with the frozen reference and the restart, run `pytest -m integration`.
 
