@@ -39,11 +39,11 @@ Write the energy equation with a source term, $- \nabla \cdot \vec{F} = f$ (here
 
 $$\int_\Omega \vec{F} \cdot \nabla v dx = \int_\Omega f v dx + \int_{\partial \Omega} \vec{F} \cdot \hat{n} v ds$$
 
-For nonlinear Poisson equation form with $q(u) = -\kappa_h$:
+The nonlinear Poisson form has the unknown $u = \tilde{S} = 2 S - S_{\rm liq}$ and the coefficient $q(u) = -\kappa_h$:
 
-$$\int_\Omega \left( -\kappa_h \nabla \tilde{S} \right) \cdot \nabla v dx = \int_\Omega f v dx - \int_{\Gamma_N} g v ds, \qquad \tilde{S} = 2 S - S_{\rm liq}$$
+$$\int_\Omega \left( -\kappa_h \nabla \tilde{S} \right) \cdot \nabla v dx = \int_\Omega f v dx - \int_{\Gamma_N} g v ds$$
 
-where Neumann boundary condition is:
+where $\Gamma_N$ is the part of the boundary $\partial \Omega$ with the Neumann condition:
 
 $$\kappa_h \nabla \tilde{S} \cdot \hat{n} = g$$
 

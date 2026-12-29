@@ -64,7 +64,7 @@ pair per line in an options file passed as
 `spider -options_file <file.opts>`, with further pairs on the command
 line overriding the file. SPIDER reads the options of the table below in
 `parameters.c`. The EOS routines read the properties and table paths of
-each phase, and the solvers read their tolerances and monitors.
+each phase, and the solvers read the options in the last section.
 `tools/generate_options_reference.py` generates this page from
 `parameters.c`. All values are SI unless the description notes
 otherwise: the step `-dtmacro` and the start time `-t0` are in years, the
@@ -158,13 +158,23 @@ reaction. The configuration `tests/opts/reaction.opts` uses mode 3 with
 
 ### Solvers
 
-PETSc reads the options of its solvers itself. `-ts_sundials_atol` and
-`-ts_sundials_rtol` set the absolute and relative tolerance of the time
-stepper; SPIDER also uses them for the solve of the volatile pressures at
-each step. The flags `-atmosic_snes_verbose_monitor`,
-`-atmosts_snes_verbose_monitor`, `-mass_coord_snes_verbose_monitor`,
-`-steadyint_snes_verbose_monitor` and `-surfrad_snes_verbose_monitor`
-print the progress of one nonlinear solve each.
+`-ts_sundials_atol` and `-ts_sundials_rtol` set the absolute and relative
+tolerance of the time stepper (default 1e-6). A run with volatiles also
+uses them to solve for the rates of change of the partial pressures. Set
+both in such a run, because this solve has no default of its own.
+
+These flags print the iterations of one nonlinear solve each:
+
+| Option | Solve |
+|---|---|
+| `-atmosic_snes_verbose_monitor` | partial pressures and reaction masses at the start |
+| `-atmosts_snes_verbose_monitor` | rates of change of the partial pressures and reaction masses |
+| `-mass_coord_snes_verbose_monitor` | radius of each mesh node from its mass coordinate |
+| `-steadyint_snes_verbose_monitor` | entropy gradient of a steady state |
+| `-surfrad_snes_verbose_monitor` | balance of the fluxes at the surface |
+
+`atmosic`, `mass_coord`, `steadyint` and `surfrad` have fixed tolerances:
+SPIDER replaces the values from the command line or the options file.
 """
 
 

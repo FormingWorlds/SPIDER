@@ -82,7 +82,7 @@ Adams-Williamson equation of state:
 
 $$P = - \frac{\rho_s g}{\beta} (\exp( \beta z )-1)$$
 
-where $\rho_s$ is the density at the surface, $g$ gravity (negative), $\beta$ compressibility, and $z$ is depth.
+where $\rho_s$ is the density at the surface (kg/m$^3$), $g$ is gravity (m/s$^2$, negative), and $z = r_0 - r$ is the depth (m) below the surface radius $r_0$. The parameter $\beta = d \ln \rho/dz$ (1/m) is the rate at which $\ln \rho$ increases with depth.
 
 Pressure gradient:
 

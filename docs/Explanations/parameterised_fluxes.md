@@ -33,7 +33,7 @@ $$\kappa_{\rm h}= \begin{cases}
 \end{cases}
 \qquad G_{\rm crit} = \frac{81 \nu^2}{4 \alpha l^4}$$
 
-Both expressions give $\kappa_{\rm h} = 9\nu/8$ at $G_{\rm crit}$, so the eddy diffusivity is continuous there. SPIDER sets a negative $\alpha$ to 0, which gives $\kappa_{\rm h} = 0$, and prints a warning. A positive `-eddy_diffusivity_thermal` (default 1) multiplies this value. A negative one replaces it by a constant: `-10` sets 10 m$^2$/s.
+Both expressions give $\kappa_{\rm h} = 9\nu/8$ at $G_{\rm crit}$, so the eddy diffusivity is continuous there. In this formula, SPIDER uses 0 for a negative $\alpha$, which gives $\kappa_{\rm h} = 0$, and prints a warning at the first such node. A positive `-eddy_diffusivity_thermal` (default 1) multiplies this value. A negative one replaces it by a constant: `-10` sets 10 m$^2$/s.
 
 In either regime, the appropriate diffusivity is:
 
@@ -95,7 +95,7 @@ $$\beta = b_0 - b_1 \log_{10} \Delta\eta - b_2 \log_{10} \text{Ra}$$
 
 Here $\Delta\eta = \eta_{top}/\eta_{bottom}$ is the viscosity contrast, so $\log_{10} \Delta\eta = \gamma/\ln 10$, Ra is the Rayleigh number and $\text{Ra}_c$ its critical value. The equation for $\beta$ holds for a stagnant lid; mobile and sluggish lids need a longer expression. Their Table 4 gives the coefficients for decimal logarithms.
 
-SPIDER computes neither of these fits. With `-mixing_length 1` (the default), it reads $a$ and $b$ from `-mixing_length_peak_location` and `-mixing_length_peak_amplitude`. Their default of 0.5 gives the classical profile, the distance to the nearest boundary. With `-mixing_length 2`, the mixing length is constant.
+SPIDER computes neither of these fits. With `-mixing_length 1` (the default), it reads $a$ and $b$ from `-mixing_length_peak_location` and `-mixing_length_peak_amplitude`, as fractions of the thickness $D$. The mixing length is 0 at both boundaries and rises linearly to its peak $b D$ at the depth $a D$. The default of 0.5 for both gives the classical profile, the distance to the nearest boundary. With `-mixing_length 2`, the mixing length is $D/4$ at every depth.
 
 [^cite-kamata2018]: S. Kamata, *[One-Dimensional Convective Thermal Evolution Calculation Using a Modified Mixing Length Theory: Application to Saturnian Icy Satellites](https://doi.org/10.1002/2017je005404)*, Journal of Geophysical Research: Planets, 123, 93-112, 2018. [SciX](https://scixplorer.org/abs/2018JGRE..123...93K/abstract).
 [^cite-wagner2019]: F. W. Wagner, A.-C. Plesa, A. B. Rozel, *[Calibrating mixing-length theory for thermal convection in rocky planets](https://doi.org/10.1093/gji/ggy543)*, Geophysical Journal International, 217, 75-89, 2019. [SciX](https://scixplorer.org/abs/2019GeoJI.217...75W/abstract).
