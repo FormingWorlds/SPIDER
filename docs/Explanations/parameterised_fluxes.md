@@ -66,17 +66,17 @@ $$v_{\rm invis} = \sqrt{\frac{\alpha g l^2}{16} \left( \frac{dT}{dz} - \left( \f
 
 ## Kamata and Wagner profile
 
-According to [^cite-K18] and [^cite-W19], the classical mixing length profile is not able to reproduce realistic results with deviations up to 60% from 3D simulations. The profile can be characterized by two parameters: depth $a$ and size $b$, for mantle thickness $D$.
+According to Kamata (2018)[^cite-kamata2018] and Wagner et al. (2019)[^cite-wagner2019], the classical mixing length profile is not able to reproduce realistic results with deviations up to 60% from 3D simulations. The profile can be characterized by two parameters: depth $a$ and size $b$, for mantle thickness $D$.
 
 ### Kamata's results
 
-[^cite-K18] finds that coefficients $a$ and $b$ depend on relative mantle size $f = R_{CMB}/R_{top}$ (about 0.55 for Earth) and viscosity contrast $\gamma = \ln (\eta_{top}/\eta_{bottom})$:
+Kamata (2018) finds that coefficients $a$ and $b$ depend on relative mantle size $f = R_{CMB}/R_{top}$ (about 0.55 for Earth) and viscosity contrast $\gamma = \ln (\eta_{top}/\eta_{bottom})$:
 
 $$a,b = a_2,b_2 f^2 + a_1,b_1f + a_0,b_0$$
 
 ### Wagner et al.'s results
 
-[^cite-W19] use a different parametrization in terms of $\alpha$ and $\beta$:
+Wagner et al. (2019) use a different parametrization in terms of $\alpha$ and $\beta$:
 
 $$\alpha = \left( a_0 - a_1 \gamma - a_2 \log(\text{Ra}) \right) \tanh \left( a_3 \log (\text{Ra}/\text{Ra}_c) \right)$$
 
@@ -84,5 +84,5 @@ $$\beta = b_0 - b_1 \gamma - b_2 \log (\text{Ra})$$
 
 for stagnant lid regime, or more complex expressions for mobile and sluggish lids. Values are given in their Table 4.
 
-[^cite-W19]: Wang, Zaicong, *Earth’s volatile-element jigsaw*, Nat. Geosci., 2019.
-[^cite-K18]: Shunichi Kamata, *One-dimensional convective thermal evolution calculation using a modified mixing length theory: Application to Saturnian icy satellites*, J. Geophys. Res., 2018.
+[^cite-kamata2018]: S. Kamata, *[One-Dimensional Convective Thermal Evolution Calculation Using a Modified Mixing Length Theory: Application to Saturnian Icy Satellites](https://doi.org/10.1002/2017je005404)*, Journal of Geophysical Research: Planets, 123, 93-112, 2018. [SciX](https://scixplorer.org/abs/2018JGRE..123...93K/abstract).
+[^cite-wagner2019]: F. W. Wagner, A.-C. Plesa, A. B. Rozel, *[Calibrating mixing-length theory for thermal convection in rocky planets](https://doi.org/10.1093/gji/ggy543)*, Geophysical Journal International, 217, 75-89, 2019. [SciX](https://scixplorer.org/abs/2019GeoJI.217...75W/abstract).
