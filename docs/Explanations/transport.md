@@ -234,9 +234,9 @@ This agrees with Eq. A2 in Abe (1995).
 
 ## Melt transport with barycentric velocity
 
-Analogous to chemical species transport, we can consider the evolution of melt fraction $\phi$ (Eq. 2 in Abe (1995)), where $\phi$ is melt fraction, $\vec{J}_m$ is the mass flux of melt **with respect to local barycentric motion** (the motion of the local barycenter of a fluid element composed of a melt--solid mixture), and $M$ is the melting rate per unit mass.
+Analogous to chemical species transport, we can consider the evolution of melt fraction $\phi$ (Eq. 2 in Abe (1995)), where $\phi$ is melt fraction, $\vec{J}_m$ is the mass flux of melt **with respect to local barycentric motion** (the motion of the local barycenter of a fluid element composed of a melt-solid mixture), and $M$ is the melting rate per unit mass.
 
-When we consider an $n$-component system, only $n-1$ equations are independent because the sum of mass fractions is unity. Therefore, for the simple case of a melt--solid mixture (two components), we only need one equation for melt fraction.
+When we consider an $n$-component system, only $n-1$ equations are independent because the sum of mass fractions is unity. Therefore, for the simple case of a melt-solid mixture (two components), we only need one equation for melt fraction.
 
 For a mixture of melt and solid, the **barycentric velocity** $\vec{U}$ is
 
@@ -316,7 +316,7 @@ $$
 \vec{j}_{si} \equiv \rho (1-\phi)\omega_{si}(\vec{U}_{si} - \vec{U}_s)
 $$
 
-The quantities $\vec{j}_{mi}$ and $\vec{j}_{si}$ are the mass fluxes of component $i$ in the melt and solid phases, respectively, **caused by mechanisms other than melt--solid relative motion**.
+The quantities $\vec{j}_{mi}$ and $\vec{j}_{si}$ are the mass fluxes of component $i$ in the melt and solid phases, respectively, **caused by mechanisms other than melt-solid relative motion**.
 
 Now add the two conservation equations above, use the expressions for $\vec{J}_{mi}$ and $\vec{J}_{si}$, and introduce the mass fraction of component $i$ in the mixture:
 
@@ -369,7 +369,7 @@ $$
 = -\kappa_c \rho \frac{\partial \omega_i}{\partial r}
 $$
 
-So we can express the transport equation as having two right-hand-side contributions: the first due to melt--solid relative motion, and the second due to other mechanisms.
+So we can express the transport equation as having two right-hand-side contributions: the first due to melt-solid relative motion, and the second due to other mechanisms.
 
 ---
 
@@ -421,7 +421,7 @@ $$
 \end{aligned}
 $$
 
-The convective (phase) mixing term can probably be incorporated into the heat flux if we modify the form of $\kappa_h$, or possibly if we decompose the velocities relative to the barycenter differently. Rather than considering one term associated with melt--solid separation and another separate term, both might be wrapped into a single formulation. Combining with the convective heat flux seems most sensible, since these are two terms, opposite in sign for $dS_{\text{liq}}/dr < 0$, that nearly cancel.
+The convective (phase) mixing term can probably be incorporated into the heat flux if we modify the form of $\kappa_h$, or possibly if we decompose the velocities relative to the barycenter differently. Rather than considering one term associated with melt-solid separation and another separate term, both might be wrapped into a single formulation. Combining with the convective heat flux seems most sensible, since these are two terms, opposite in sign for $dS_{\text{liq}}/dr < 0$, that nearly cancel.
 
 The precision issue arises because this cancellation disappears for $dS_{\text{liq}}/dr > 0$, and hence $dS/dr$ is driven to a tiny value.
 

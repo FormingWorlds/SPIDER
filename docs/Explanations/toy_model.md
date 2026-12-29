@@ -41,7 +41,7 @@ $$\int_\Omega \vec{F} \cdot \nabla v dx = \int_\Omega f v dx + \int_{\partial \O
 
 For nonlinear Poisson equation form with $q(u) = -\kappa_h$:
 
-$$\int_\Omega \left( -\kappa_h \nabla \tilde{S} \right) \cdot \nabla v dx = \int_\Omega f v dx - \int_{\Gamma_N} g v ds$$
+$$\int_\Omega \left( -\kappa_h \nabla \tilde{S} \right) \cdot \nabla v dx = \int_\Omega f v dx - \int_{\Gamma_N} g v ds, \qquad \tilde{S} = 2 S - S_{\rm liq}$$
 
 where Neumann boundary condition is:
 

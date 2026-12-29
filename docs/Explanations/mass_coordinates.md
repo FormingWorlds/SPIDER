@@ -80,9 +80,9 @@ We use the Adams-Williamson equation of state to compute the hydrostatic pressur
 
 Adams-Williamson equation of state:
 
-$$P = - \frac{\rho_r g}{\beta} (\exp( \beta z )-1)$$
+$$P = - \frac{\rho_s g}{\beta} (\exp( \beta z )-1)$$
 
-where $\rho_r$ is reference surface density, $g$ gravity, $\beta$ compressibility, and $z$ is depth.
+where $\rho_s$ is the density at the surface, $g$ gravity (negative), $\beta$ compressibility, and $z$ is depth.
 
 Pressure gradient:
 

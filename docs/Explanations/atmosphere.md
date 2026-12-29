@@ -18,7 +18,7 @@ The mass balance of a given volatile in the interior (Lebrun et al. (2013)[^cite
 
 $$X_v^s M^s + X_v^l M^l + X_v^g M^g + m_v^e + m_v^o + m_v^r = X_v^{\rm init} M^m$$
 
-where superscripts $s$, $l$, $g$, $e$, $o$, $t$ denote solid, liquid (melt), gas, escaped, ocean, and total. **Only solid, liquid, and atmosphere are physical reservoirs.**
+where superscripts $s$, $l$, $g$, $e$, $o$, $r$ denote solid, liquid (melt), gas, escaped, ocean, and reaction, and $M^m$ is the mass of the mantle. **Only solid, liquid, and atmosphere are physical reservoirs.**
 
 The partition coefficient relates volatile concentrations:
 
@@ -85,7 +85,7 @@ SPIDER refuses every other value.
 
 For H$_2$O, `tests/opts/reaction.opts` uses the modified Henry's law with $\beta_v = 2$ and 1.689 ppm/Pa$^{1/2}$, which is 534 ppm/bar$^{1/2}$.
 
-### Sossi Solubility
+### Water solubility with dissolved H$_2$
 
 The notes also contain a relation with a second term for dissolved H$_2$. SPIDER does not implement this second term:
 
