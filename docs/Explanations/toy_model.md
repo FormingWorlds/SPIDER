@@ -113,10 +113,12 @@ $$\frac{\partial (\delta S)}{\partial t} = -\frac{\partial (\delta F)}{\partial 
 ### Comparison: variable substitution vs well-balanced
 
 **Variable substitution**: 
+
 - Simpler conceptually but requires $dS_{liq}/dr = dS_{sol}/dr$ (restrictive)
 - Implicitly includes mixing flux always
 
 **Well-balanced scheme**:
+
 - More complex but more flexible
 - No restrictive conditions on melting curves
 - Emphasis on perturbations may improve numerical stability
