@@ -226,7 +226,7 @@ Alternatively:
 
 $$\frac{dT}{dP}\bigg|_S = \frac{\alpha T}{\rho c_p}$$
 
-In Bower et al. (2018)[^cite-bower2018] and Bower et al. (2019)[^cite-bower2019], we used the first equation to compute the adiabatic gradient in the mixed phase region, but this involves calculating the gradient of the fusion curve, which is a hypothetical melting curve between the solidus and liquidus.  This is not as convenient, nor as exact, as using the alternative equation which is an exact thermodynamic representation.  Therefore, the preference would be to switch to a formulation akin to the alternative equation.  Tests with SPIDER show that the two equations return different results for $dT/dP|_S$ in the mixed phase region, but the overall cooling trends are often near indistinguishable.
+In Bower et al. (2018)[^cite-bower2018] and Bower et al. (2019)[^cite-bower2019], we used the first equation to compute the adiabatic gradient in the mixed phase region, but this involves calculating the gradient of the fusion curve, which is a hypothetical melting curve between the solidus and liquidus.  This is not as convenient, nor as exact, as using the alternative equation which is an exact thermodynamic representation.  Therefore, SPIDER uses the alternative equation, with the $\alpha$ and $c_p$ above.  Tests with SPIDER show that the two equations return different results for $dT/dP|_S$ in the mixed phase region, but the overall cooling trends are often near indistinguishable.
 
 Together, these expressions represent a thermodynamically consistent metastable combination of solid and melt phases, chosen to best mimic the behavior of the multicomponent mantle over the melting interval.  Outside of the mixed-phase region the quantities are equal to their melt and solid values exclusively, as for temperature.  This model provides thermodynamic properties as a function of pressure and entropy for the melt, solid, and mixed phase that are input to the evolution model i.e., $\phi$, $T$, $\rho$, $c_p$, $\alpha$, and $dT/dP|_S$.
 
@@ -272,14 +272,14 @@ Two options per phase set the ratios. For a phase named `solid` they are:
 | Option | Unit | Default | Effect |
 |---|---|---|---|
 | `-solid_visc_comp` | molar ratio | -1 | $x$. A value of 0 or below switches the term off. |
-| `-solid_visc_ref_comp` | molar ratio | -1 | $x_{\rm ref}$. SPIDER reads it only when the term is on. |
+| `-solid_visc_ref_comp` | molar ratio | -1 | $x_{\rm ref}$. SPIDER uses it only when the term is on. |
 
 !!! warning "Set both options together"
     The default of -1 is no reference composition. With `-solid_visc_comp` alone, SPIDER subtracts $f(-1) = 3.46$, which lowers the viscosity by more than 3 decades. Most reference profiles hold for the Earth, with $x_{\rm ref}=1.08$.
 
 #### Depth-dependent activation volume
 
-Activation volume $V_a$ changes with depth. This change is already implemented in StagYY, and now also in SPIDER. The implementation and numbers are based on Antoine Rozel's paper, "Continental crust formation on early Earth controlled by intrusive magmatism" (Rozel et al. (2017)[^cite-rozel2017]). It is described by:
+Activation volume $V_a$ changes with depth. StagYY and SPIDER implement this change. The implementation and numbers are based on Antoine Rozel's paper, "Continental crust formation on early Earth controlled by intrusive magmatism" (Rozel et al. (2017)[^cite-rozel2017]). It is described by:
 
 $$V_a(P) = V_0 \exp(- P/P_i)$$
 
