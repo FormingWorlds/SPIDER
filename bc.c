@@ -57,8 +57,8 @@ PetscErrorCode set_surface_entropy_gradient_update( Ctx *E, Vec rhs )
         break;
     }
 
-    /* Evolve the stored gradient with the node below. Where the prescribed
-       flux boundary limits the surface entropy, its rate is the first cell rate. */
+    /* Approximate the rate of the stored gradient by the rate at the next node.
+       The surface entropy follows the top cell while the limit applies. */
     if( !BC_SET ){
         rhs_surf = rhs_below_surf;
     }
@@ -232,35 +232,6 @@ PetscErrorCode set_cmb_entropy_constant( Ctx *E )
     PetscFunctionReturn(0);
 }
 
-PetscErrorCode set_surface_entropy_constant( Ctx *E ) 
-{
-    /* set entropy at surface */
-
-    PetscErrorCode   ierr;
-    Mesh             *M = &E->mesh;
-    Solution         *S = &E->solution;
-    PetscScalar      *arr_S_s, *arr_dSdxi_b, *arr_xi_b, *arr_S_b;
-    Parameters const P = E->parameters;
-
-    PetscFunctionBeginUser;
-
-    ierr = DMDAVecGetArray(E->da_b,S->S,&arr_S_b);CHKERRQ(ierr);
-    ierr = DMDAVecGetArray(E->da_b,S->dSdxi,&arr_dSdxi_b);CHKERRQ(ierr);
-    ierr = DMDAVecGetArrayRead(E->da_s,S->S_s,&arr_S_s);CHKERRQ(ierr);
-    ierr = DMDAVecGetArrayRead(E->da_b,M->xi_b,&arr_xi_b);CHKERRQ(ierr);
-
-    arr_S_b[0] = P->ic_surface_entropy;
-    arr_dSdxi_b[0] = arr_S_b[0] - arr_S_s[0];
-    arr_dSdxi_b[0] /= -0.5 * (arr_xi_b[1] - arr_xi_b[0]);
-
-    ierr = DMDAVecRestoreArray(E->da_b,S->S,&arr_S_b);CHKERRQ(ierr);
-    ierr = DMDAVecRestoreArray(E->da_b,S->dSdxi,&arr_dSdxi_b);CHKERRQ(ierr);
-    ierr = DMDAVecRestoreArrayRead(E->da_s,S->S_s,&arr_S_s);CHKERRQ(ierr);
-    ierr = DMDAVecRestoreArrayRead(E->da_b,M->xi_b,&arr_xi_b);CHKERRQ(ierr);
-
-    PetscFunctionReturn(0);
-}
-
 PetscErrorCode set_cmb_entropy_from_cmb_gradient( Ctx *E )
 {
     PetscErrorCode   ierr;
@@ -291,36 +262,62 @@ PetscErrorCode set_cmb_entropy_from_cmb_gradient( Ctx *E )
     PetscFunctionReturn(0);
 }
 
-PetscErrorCode set_surface_entropy_from_surface_gradient( Ctx *E )
+static PetscErrorCode set_surface_entropy( Ctx *E, PetscBool initialise_gradient )
 {
-    PetscErrorCode  ierr;
-    PetscBool        invalid = PETSC_FALSE;
-    Mesh             *M = &E->mesh;
-    Solution         *S = &E->solution;
-    PetscScalar      *arr_S_s, *arr_dSdxi_b, *arr_xi_b, *arr_S_b;
+    PetscErrorCode     ierr;
+    Mesh               *M = &E->mesh;
+    Solution           *S = &E->solution;
+    Parameters const   P = E->parameters;
+    const PetscScalar  *arr_S_s, *arr_xi_b;
+    PetscScalar        *arr_dSdxi_b, *arr_S_b;
+    PetscBool          invalid = PETSC_FALSE, limited = PETSC_FALSE;
 
     PetscFunctionBeginUser;
-
-    ierr = DMDAVecGetArray(E->da_s,S->S_s,&arr_S_s);CHKERRQ(ierr);
+    ierr = DMDAVecGetArrayRead(E->da_s,S->S_s,&arr_S_s);CHKERRQ(ierr);
     ierr = DMDAVecGetArray(E->da_b,S->S,&arr_S_b);CHKERRQ(ierr);
     ierr = DMDAVecGetArray(E->da_b,S->dSdxi,&arr_dSdxi_b);CHKERRQ(ierr);
     ierr = DMDAVecGetArrayRead(E->da_b,M->xi_b,&arr_xi_b);CHKERRQ(ierr);
 
-    arr_S_b[0] = -arr_dSdxi_b[0] * 0.5 * (arr_xi_b[1] - arr_xi_b[0]);
-    arr_S_b[0] += arr_S_s[0];
-    if( E->parameters->atmosphere_parameters->SURFACE_BC == 4 ){
-        /* A prescribed flux cannot constrain an extrapolation above the top cell. */
+    if( initialise_gradient ){
+        /* The input sets the stored gradient even when the surface value is limited. */
+        arr_S_b[0] = P->ic_surface_entropy;
+        arr_dSdxi_b[0] = arr_S_b[0] - arr_S_s[0];
+        arr_dSdxi_b[0] /= -0.5 * (arr_xi_b[1] - arr_xi_b[0]);
+    }
+    else{
+        arr_S_b[0] = -arr_dSdxi_b[0] * 0.5 * (arr_xi_b[1] - arr_xi_b[0]);
+        arr_S_b[0] += arr_S_s[0];
+    }
+    if( P->atmosphere_parameters->SURFACE_BC == MO_ATMOSPHERE_TYPE_HEAT_FLUX ){
+        /* Use the same entropy for the initial volatile inventory and the time steps. */
         invalid = PetscIsInfOrNanScalar(arr_S_b[0]);
-        if( arr_S_b[0] > arr_S_s[0] ) arr_S_b[0] = arr_S_s[0];
+        if( !invalid && arr_S_b[0] > arr_S_s[0] ){
+            arr_S_b[0] = arr_S_s[0];
+            limited = PETSC_TRUE;
+        }
     }
 
-    ierr = DMDAVecRestoreArray(E->da_s,S->S_s,&arr_S_s);CHKERRQ(ierr);
+    ierr = DMDAVecRestoreArrayRead(E->da_s,S->S_s,&arr_S_s);CHKERRQ(ierr);
     ierr = DMDAVecRestoreArray(E->da_b,S->S,&arr_S_b);CHKERRQ(ierr);
     ierr = DMDAVecRestoreArray(E->da_b,S->dSdxi,&arr_dSdxi_b);CHKERRQ(ierr);
     ierr = DMDAVecRestoreArrayRead(E->da_b,M->xi_b,&arr_xi_b);CHKERRQ(ierr);
 
     if( invalid ) SETERRQ(PETSC_COMM_WORLD,PETSC_ERR_FP,"Nonfinite surface entropy");
+    if( initialise_gradient && limited ){
+        ierr = PetscPrintf(PETSC_COMM_WORLD,"WARNING: -ic_surface_entropy exceeds the top cell entropy. "
+                           "With -SURFACE_BC 4 it sets only the initial gradient.\n");CHKERRQ(ierr);
+    }
     PetscFunctionReturn(0);
+}
+
+PetscErrorCode set_surface_entropy_constant( Ctx *E )
+{
+    return set_surface_entropy( E, PETSC_TRUE );
+}
+
+PetscErrorCode set_surface_entropy_from_surface_gradient( Ctx *E )
+{
+    return set_surface_entropy( E, PETSC_FALSE );
 }
 
 PetscErrorCode get_dpdts_from_lookup( Ctx *E )

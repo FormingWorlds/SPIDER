@@ -919,20 +919,12 @@ PetscErrorCode set_current_state_from_solution( Ctx *E, PetscReal t, Vec sol_in 
     /* atmosphere */
     ierr = set_partial_pressures_from_solution( E, sol_in );CHKERRQ(ierr);
 
-    /* We can enforce an isothermal surface easily within the time-stepper
-       For the simple bc, we keep with the estimate of surface entropy
-       from the reconstruction based on the surface entropy gradient */
-
-    /* for more accurate surface bc, must balance the atmospheric flux
-       A->Fatm with the interior flux at the surface.  This sets the
-       entropy and entropy gradient at the surface to balance the fluxes */
+    /* The flux balance solve adjusts the gradient. For a prescribed flux,
+       bc.c limits the surface entropy for each trial gradient. */
     if( (Ap->SURFACE_BC_ACC) && (Ap->SURFACE_BC!=5) ){
         ierr = solve_for_surface_radiation_balance( E, t );CHKERRQ(ierr);
     }
-    /* otherwise, use the extrapolated surface conditions to determine
-       A->Fatm, which is then later imposed as the flux at the surface.
-       Hence here we can directly compute the current state without
-       the need to solve */
+    /* The direct boundary uses the surface entropy from set_entropy_from_solution. */
     else{
         ierr = set_current_state( E, t);CHKERRQ(ierr);
     }
